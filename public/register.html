@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Bulldrop Club</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .floating-animation {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        .password-strength-weak { background: linear-gradient(90deg, #ef4444, #f97316); }
+        .password-strength-medium { background: linear-gradient(90deg, #f59e0b, #eab308); }
+        .password-strength-strong { background: linear-gradient(90deg, #10b981, #3b82f6); }
+        
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--secondary);
+            color: white;
+            font-size: 12px;
+        }
+        
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border: 3px solid transparent;
+            background: linear-gradient(45deg, var(--primary), var(--secondary)) border-box;
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center group-hover:rotate-12 smooth-transition">
+                        <i class="fas fa-fire text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop</span>
+                </a>
+                <a href="/login.html" class="text-gray-300 hover:text-white smooth-transition">
+                    Already have an account? <span class="text-purple-400 font-semibold">Sign In</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-12" data-aos="fade-down">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                    Join <span class="gradient-text">Bulldrop</span> Community
+                </h1>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Create your account and start sharing amazing content with thousands of creators worldwide.
+                </p>
+            </div>
+            
+            <!-- Registration Steps -->
+            <div class="mb-8" data-aos="fade-up">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="text-center flex-1">
+                        <div class="checkmark mx-auto mb-2 floating-animation">1</div>
+                        <span class="text-sm font-medium">Basic Info</span>
+                    </div>
+                    <div class="h-1 flex-1 mx-4 bg-gray-700">
+                        <div class="progress-bar w-0" id="stepProgress"></div>
+                    </div>
+                    <div class="text-center flex-1">
+                        <div class="w-6 h-6 rounded-full bg-gray-700 mx-auto mb-2"></div>
+                        <span class="text-sm text-gray-500">Account Setup</span>
+                    </div>
+                    <div class="h-1 flex-1 mx-4 bg-gray-700">
+                        <div class="progress-bar w-0"></div>
+                    </div>
+                    <div class="text-center flex-1">
+                        <div class="w-6 h-6 rounded-full bg-gray-700 mx-auto mb-2"></div>
+                        <span class="text-sm text-gray-500">Complete</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Registration Form -->
+            <div class="glassmorphism rounded-2xl p-6 md:p-8" data-aos="zoom-in">
+                <form id="registerForm" class="space-y-8">
+                    <!-- Step 1: Basic Information -->
+                    <div id="step1" class="space-y-6">
+                        <h3 class="text-2xl font-bold mb-6 flex items-center">
+                            <i class="fas fa-user-circle mr-3 text-purple-400"></i>
+                            Basic Information
+                        </h3>
+                        
+                        <!-- Avatar Preview -->
+                        <div class="text-center">
+                            <div class="avatar-preview rounded-full mx-auto mb-4 overflow-hidden">
+                                <img id="avatarPreview" src="" alt="Avatar" class="w-full h-full object-cover hidden">
+                                <div id="avatarPlaceholder" class="w-full h-full flex items-center justify-center bg-gray-800">
+                                    <i class="fas fa-user text-3xl text-gray-400"></i>
+                                </div>
+                            </div>
+                            <input type="file" 
+                                   id="avatarInput" 
+                                   accept="image/*" 
+                                   class="hidden"
+                                   onchange="previewAvatar(event)">
+                            <button type="button" 
+                                    onclick="document.getElementById('avatarInput').click()"
+                                    class="text-sm text-purple-400 hover:text-purple-300 smooth-transition">
+                                <i class="fas fa-camera mr-2"></i>Upload Avatar
+                            </button>
+                        </div>
+                        
+                        <!-- Username -->
+                        <div class="space-y-2">
+                            <label class="block text-gray-300 font-medium">
+                                <i class="fas fa-at mr-2"></i>Username
+                            </label>
+                            <div class="relative">
+                                <input type="text" 
+                                       name="username" 
+                                       required
+                                       placeholder="Choose a unique username"
+                                       class="w-full bg-gray-800 rounded-lg px-4 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition"
+                                       oninput="checkUsername()">
+                                <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="absolute right-4 top-1/2 transform -translate-y-1/2 hidden" id="usernameCheck">
+                                    <i class="fas fa-check text-green-400"></i>
+                                </div>
+                            </div>
+                            <div class="text-sm text-gray-400">
+                                This will be your public display name. 3-30 characters.
+                            </div>
+                            <div class="text-sm text-red-400 hidden" id="usernameError"></div>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="space-y-2">
+                            <label class="block text-gray-300 font-medium">
+                                <i class="fas fa-envelope mr-2"></i>Email Address
+                            </label>
+                            <div class="relative">
+                                <input type="email" 
+                                       name="email" 
+                                       required
+                                       placeholder="you@example.com"
+                                       class="w-full bg-gray-800 rounded-lg px-4 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition"
+                                       oninput="checkEmail()">
+                                <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="absolute right-4 top-1/2 transform -translate-y-1/2 hidden" id="emailCheck">
+                                    <i class="fas fa-check text-green-400"></i>
+                                </div>
+                            </div>
+                            <div class="text-sm text-red-400 hidden" id="emailError"></div>
+                        </div>
+                        
+                        <!-- Password -->
+                        <div class="space-y-2">
+                            <label class="block text-gray-300 font-medium">
+                                <i class="fas fa-lock mr-2"></i>Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" 
+                                       name="password" 
+                                       required
+                                       placeholder="Create a strong password"
+                                       class="w-full bg-gray-800 rounded-lg px-4 py-3 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition"
+                                       oninput="checkPasswordStrength()">
+                                <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <button type="button" 
+                                        class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
+                                        onclick="togglePassword('password')">
+                                    <i class="fas fa-eye" id="passwordToggle"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Password Strength Meter -->
+                            <div class="mt-2">
+                                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                                    <span>Password Strength</span>
+                                    <span id="strengthText">Weak</span>
+                                </div>
+                                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div class="h-full password-strength-weak" id="strengthBar" style="width: 25%"></div>
+                                </div>
+                                <ul class="mt-2 text-sm text-gray-400 space-y-1">
+                                    <li class="flex items-center">
+                                        <i class="fas fa-check-circle text-green-400 mr-2 hidden" id="lengthCheck"></i>
+                                        <i class="fas fa-times-circle text-red-400 mr-2" id="lengthX"></i>
+                                        At least 6 characters
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-check-circle text-green-400 mr-2 hidden" id="upperCheck"></i>
+                                        <i class="fas fa-times-circle text-red-400 mr-2" id="upperX"></i>
+                                        One uppercase letter
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-check-circle text-green-400 mr-2 hidden" id="lowerCheck"></i>
+                                        <i class="fas fa-times-circle text-red-400 mr-2" id="lowerX"></i>
+                                        One lowercase letter
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-check-circle text-green-400 mr-2 hidden" id="numberCheck"></i>
+                                        <i class="fas fa-times-circle text-red-400 mr-2" id="numberX"></i>
+                                        One number
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- Confirm Password -->
+                        <div class="space-y-2">
+                            <label class="block text-gray-300 font-medium">
+                                <i class="fas fa-lock mr-2"></i>Confirm Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" 
+                                       name="confirmPassword" 
+                                       required
+                                       placeholder="Re-enter your password"
+                                       class="w-full bg-gray-800 rounded-lg px-4 py-3 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition"
+                                       oninput="checkPasswordMatch()">
+                                <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-redo"></i>
+                                </div>
+                                <div class="absolute right-4 top-1/2 transform -translate-y-1/2 hidden" id="passwordMatchCheck">
+                                    <i class="fas fa-check text-green-400"></i>
+                                </div>
+                            </div>
+                            <div class="text-sm text-red-400 hidden" id="passwordMatchError">
+                                Passwords do not match
+                            </div>
+                        </div>
+                        
+                        <!-- Terms -->
+                        <div class="space-y-2">
+                            <div class="flex items-start">
+                                <input type="checkbox" 
+                                       name="terms" 
+                                       id="terms" 
+                                       required
+                                       class="w-4 h-4 mt-1 bg-gray-800 rounded focus:ring-purple-500">
+                                <label for="terms" class="ml-2 text-gray-300 text-sm">
+                                    I agree to the 
+                                    <a href="#" class="text-purple-400 hover:text-purple-300">Terms of Service</a> 
+                                    and 
+                                    <a href="#" class="text-purple-400 hover:text-purple-300">Privacy Policy</a>.
+                                    I understand that Bulldrop may send me communications about my account.
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Next Button -->
+                        <div class="pt-4">
+                            <button type="button" 
+                                    onclick="nextStep()"
+                                    id="nextButton"
+                                    class="w-full gradient-bg text-white py-4 rounded-xl font-bold text-lg hover-lift smooth-transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                    disabled>
+                                Continue to Account Setup
+                                <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Account Setup -->
+                    <div id="step2" class="space-y-6 hidden">
+                        <h3 class="text-2xl font-bold mb-6 flex items-center">
+                            <i class="fas fa-cogs mr-3 text-yellow-400"></i>
+                            Account Preferences
+                        </h3>
+                        
+                        <!-- Bio -->
+                        <div class="space-y-2">
+                            <label class="block text-gray-300 font-medium">
+                                <i class="fas fa-edit mr-2"></i>Bio (Optional)
+                            </label>
+                            <textarea name="bio" 
+                                      placeholder="Tell us a bit about yourself..."
+                                      rows="4"
+                                      class="w-full bg-gray-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition resize-none"></textarea>
+                            <div class="text-sm text-gray-400 text-right">
+                                <span id="bioCount">0</span>/200 characters
+                            </div>
+                        </div>
+                        
+                        <!-- Interests -->
+                        <div class="space-y-2">
+                            <label class="block text-gray-300 font-medium">
+                                <i class="fas fa-heart mr-2"></i>Interests
+                            </label>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="interest-tag" data-tag="art">Art</span>
+                                <span class="interest-tag" data-tag="photography">Photography</span>
+                                <span class="interest-tag" data-tag="music">Music</span>
+                                <span class="interest-tag" data-tag="gaming">Gaming</span>
+                                <span class="interest-tag" data-tag="tech">Tech</span>
+                                <span class="interest-tag" data-tag="travel">Travel</span>
+                                <span class="interest-tag" data-tag="food">Food</span>
+                                <span class="interest-tag" data-tag="fashion">Fashion</span>
+                            </div>
+                            <input type="hidden" name="interests" id="selectedInterests">
+                        </div>
+                        
+                        <!-- Newsletter -->
+                        <div class="space-y-2">
+                            <div class="flex items-start">
+                                <input type="checkbox" 
+                                       name="newsletter" 
+                                       id="newsletter" 
+                                       checked
+                                       class="w-4 h-4 mt-1 bg-gray-800 rounded focus:ring-purple-500">
+                                <label for="newsletter" class="ml-2 text-gray-300">
+                                    Subscribe to newsletter for updates, tips, and community highlights
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Buttons -->
+                        <div class="flex gap-4 pt-4">
+                            <button type="button" 
+                                    onclick="prevStep()"
+                                    class="flex-1 py-4 bg-gray-800 rounded-xl font-bold hover:bg-gray-700 smooth-transition">
+                                <i class="fas fa-arrow-left mr-2"></i>Back
+                            </button>
+                            <button type="submit" 
+                                    id="submitButton"
+                                    class="flex-1 gradient-bg text-white py-4 rounded-xl font-bold text-lg hover-lift smooth-transition">
+                                Create Account
+                                <i class="fas fa-rocket ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Benefits -->
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="p-6 glassmorphism rounded-xl">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-cloud-upload-alt text-white text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">Unlimited Uploads</h4>
+                    <p class="text-gray-400">Share as much content as you want, no limits.</p>
+                </div>
+                <div class="p-6 glassmorphism rounded-xl">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-line text-white text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">Real Analytics</h4>
+                    <p class="text-gray-400">Track views, likes, and engagement on your content.</p>
+                </div>
+                <div class="p-6 glassmorphism rounded-xl">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">Community</h4>
+                    <p class="text-gray-400">Connect with creators and grow your audience.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="text-center bg-gray-800 p-8 rounded-2xl">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+            <p class="text-white text-lg mb-2">Creating your account...</p>
+            <p class="text-gray-400 text-sm">Welcome to Bulldrop!</p>
+        </div>
+    </div>
+    
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let currentStep = 1;
+        
+        // Avatar preview
+        function previewAvatar(event) {
+            const input = event.target;
+            const preview = document.getElementById('avatarPreview');
+            const placeholder = document.getElementById('avatarPlaceholder');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Password visibility toggle
+        function togglePassword(field) {
+            const input = document.querySelector(`input[name="${field}"]`);
+            const toggleIcon = document.getElementById('passwordToggle');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // Check username availability
+        async function checkUsername() {
+            const username = document.querySelector('input[name="username"]').value;
+            const checkIcon = document.getElementById('usernameCheck');
+            const errorDiv = document.getElementById('usernameError');
+            
+            if (username.length < 3) {
+                checkIcon.classList.add('hidden');
+                errorDiv.classList.add('hidden');
+                validateStep1();
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/check-username?username=' + encodeURIComponent(username));
+                const result = await response.json();
+                
+                if (result.available) {
+                    checkIcon.classList.remove('hidden');
+                    errorDiv.classList.add('hidden');
+                } else {
+                    checkIcon.classList.add('hidden');
+                    errorDiv.textContent = 'Username is already taken';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error checking username:', error);
+            }
+            
+            validateStep1();
+        }
+        
+        // Check email
+        async function checkEmail() {
+            const email = document.querySelector('input[name="email"]').value;
+            const checkIcon = document.getElementById('emailCheck');
+            const errorDiv = document.getElementById('emailError');
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!emailRegex.test(email)) {
+                checkIcon.classList.add('hidden');
+                errorDiv.textContent = 'Please enter a valid email address';
+                errorDiv.classList.remove('hidden');
+                validateStep1();
+                return;
+            }
+            
+            errorDiv.classList.add('hidden');
+            checkIcon.classList.remove('hidden');
+            validateStep1();
+        }
+        
+        // Check password strength
+        function checkPasswordStrength() {
+            const password = document.querySelector('input[name="password"]').value;
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            const lengthCheck = document.getElementById('lengthCheck');
+            const lengthX = document.getElementById('lengthX');
+            const upperCheck = document.getElementById('upperCheck');
+            const upperX = document.getElementById('upperX');
+            const lowerCheck = document.getElementById('lowerCheck');
+            const lowerX = document.getElementById('lowerX');
+            const numberCheck = document.getElementById('numberCheck');
+            const numberX = document.getElementById('numberX');
+            
+            let strength = 0;
+            
+            // Check length
+            if (password.length >= 6) {
+                strength += 25;
+                lengthCheck.classList.remove('hidden');
+                lengthX.classList.add('hidden');
+            } else {
+                lengthCheck.classList.add('hidden');
+                lengthX.classList.remove('hidden');
+            }
+            
+            // Check uppercase
+            if (/[A-Z]/.test(password)) {
+                strength += 25;
+                upperCheck.classList.remove('hidden');
+                upperX.classList.add('hidden');
+            } else {
+                upperCheck.classList.add('hidden');
+                upperX.classList.remove('hidden');
+            }
+            
+            // Check lowercase
+            if (/[a-z]/.test(password)) {
+                strength += 25;
+                lowerCheck.classList.remove('hidden');
+                lowerX.classList.add('hidden');
+            } else {
+                lowerCheck.classList.add('hidden');
+                lowerX.classList.remove('hidden');
+            }
+            
+            // Check number
+            if (/[0-9]/.test(password)) {
+                strength += 25;
+                numberCheck.classList.remove('hidden');
+                numberX.classList.add('hidden');
+            } else {
+                numberCheck.classList.add('hidden');
+                numberX.classList.remove('hidden');
+            }
+            
+            // Update strength bar
+            strengthBar.style.width = strength + '%';
+            
+            // Update strength text and color
+            if (strength <= 25) {
+                strengthText.textContent = 'Weak';
+                strengthBar.className = 'h-full password-strength-weak';
+            } else if (strength <= 75) {
+                strengthText.textContent = 'Medium';
+                strengthBar.className = 'h-full password-strength-medium';
+            } else {
+                strengthText.textContent = 'Strong';
+                strengthBar.className = 'h-full password-strength-strong';
+            }
+            
+            validateStep1();
+            checkPasswordMatch();
+        }
+        
+        // Check password match
+        function checkPasswordMatch() {
+            const password = document.querySelector('input[name="password"]').value;
+            const confirmPassword = document.querySelector('input[name="confirmPassword"]').value;
+            const checkIcon = document.getElementById('passwordMatchCheck');
+            const errorDiv = document.getElementById('passwordMatchError');
+            
+            if (!password || !confirmPassword) {
+                checkIcon.classList.add('hidden');
+                errorDiv.classList.add('hidden');
+                validateStep1();
+                return;
+            }
+            
+            if (password === confirmPassword && password.length >= 6) {
+                checkIcon.classList.remove('hidden');
+                errorDiv.classList.add('hidden');
+            } else {
+                checkIcon.classList.add('hidden');
+                if (password && confirmPassword) {
+                    errorDiv.classList.remove('hidden');
+                } else {
+                    errorDiv.classList.add('hidden');
+                }
+            }
+            
+            validateStep1();
+        }
+        
+        // Validate step 1
+        function validateStep1() {
+            const username = document.querySelector('input[name="username"]').value;
+            const email = document.querySelector('input[name="email"]').value;
+            const password = document.querySelector('input[name="password"]').value;
+            const confirmPassword = document.querySelector('input[name="confirmPassword"]').value;
+            const terms = document.getElementById('terms').checked;
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const usernameValid = username.length >= 3 && username.length <= 30;
+            const emailValid = emailRegex.test(email);
+            const passwordValid = password.length >= 6 && password === confirmPassword;
+            
+            const nextButton = document.getElementById('nextButton');
+            nextButton.disabled = !(usernameValid && emailValid && passwordValid && terms);
+        }
+        
+        // Bio character count
+        document.querySelector('textarea[name="bio"]').addEventListener('input', function() {
+            const count = this.value.length;
+            document.getElementById('bioCount').textContent = count;
+            
+            if (count > 200) {
+                this.value = this.value.substring(0, 200);
+                document.getElementById('bioCount').textContent = 200;
+            }
+        });
+        
+        // Interest tags
+        document.querySelectorAll('.interest-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.classList.toggle('bg-purple-600');
+                this.classList.toggle('text-white');
+                this.classList.toggle('bg-gray-800');
+                this.classList.toggle('text-gray-300');
+                
+                updateSelectedInterests();
+            });
+        });
+        
+        function updateSelectedInterests() {
+            const selected = Array.from(document.querySelectorAll('.interest-tag.bg-purple-600'))
+                .map(tag => tag.getAttribute('data-tag'));
+            document.getElementById('selectedInterests').value = selected.join(',');
+        }
+        
+        // Step navigation
+        function nextStep() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('stepProgress').style.width = '50%';
+            currentStep = 2;
+        }
+        
+        function prevStep() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('stepProgress').style.width = '0%';
+            currentStep = 1;
+        }
+        
+        // Form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                username: formData.get('username'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                bio: formData.get('bio'),
+                interests: formData.get('interests'),
+                newsletter: formData.get('newsletter') === 'on'
+            };
+            
+            // Add avatar if uploaded
+            const avatarInput = document.getElementById('avatarInput');
+            if (avatarInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = async function() {
+                    data.avatar = reader.result;
+                    await submitRegistration(data);
+                };
+                reader.readAsDataURL(avatarInput.files[0]);
+            } else {
+                await submitRegistration(data);
+            }
+        });
+        
+        async function submitRegistration(data) {
+            const submitButton = document.getElementById('submitButton');
+            const originalText = submitButton.innerHTML;
+            
+            submitButton.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mr-3"></div>
+                    Creating Account...
+                </div>
+            `;
+            submitButton.disabled = true;
+            
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Store token and user data
+                    localStorage.setItem('token', result.token);
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    
+                    // Update UI for success
+                    submitButton.innerHTML = `
+                        <div class="flex items-center justify-center text-green-300">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            Success! Redirecting...
+                        </div>
+                    `;
+                    
+                    // Show welcome animation
+                    document.getElementById('stepProgress').style.width = '100%';
+                    
+                    // Wait then redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 2000);
+                    
+                } else {
+                    // Show error
+                    submitButton.innerHTML = originalText;
+                    submitButton.disabled = false;
+                    document.getElementById('loadingOverlay').classList.add('hidden');
+                    
+                    alert(result.error || 'Registration failed. Please try again.');
+                    
+                    // Shake animation
+                    const form = document.getElementById('registerForm');
+                    form.classList.add('animate__animated', 'animate__headShake');
+                    setTimeout(() => {
+                        form.classList.remove('animate__animated', 'animate__headShake');
+                    }, 500);
+                }
+                
+            } catch (error) {
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                
+                alert('Network error. Please check your connection and try again.');
+                console.error('Registration error:', error);
+            }
+        }
+        
+        // Initialize form validation
+        document.addEventListener('DOMContentLoaded', function() {
+            validateStep1();
+            
+            // Add real-time validation
+            const inputs = document.querySelectorAll('input[required], textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', validateStep1);
+            });
+            
+            document.getElementById('terms').addEventListener('change', validateStep1);
+        });
+    </script>
+</body>
+</html>

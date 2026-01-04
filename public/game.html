@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .game-hero {
+            height: 70vh;
+            min-height: 500px;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.9));
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .screenshot-item {
+            aspect-ratio: 16/9;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .screenshot-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .requirements-list li {
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .requirements-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .achievement-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .achievement-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .achievement-rare {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .achievement-epic {
+            border-left: 4px solid #8b5cf6;
+        }
+        
+        .achievement-legendary {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .player-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .player-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .review-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-box {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/clans.html" class="hover:text-purple-400 smooth-transition">Clans</a>
+                    <a href="/tournaments.html" class="hover:text-purple-400 smooth-transition">Tournaments</a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">My Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-purple-500 mb-4"></div>
+            <p class="text-white text-lg">Loading game details...</p>
+        </div>
+    </div>
+    
+    <!-- Hero Section -->
+    <section class="relative game-hero">
+        <div id="gameHeroBg" class="absolute inset-0 bg-cover bg-center"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/80 to-transparent"></div>
+        
+        <div class="container mx-auto px-4 h-full flex items-end pb-12 relative z-10">
+            <div class="max-w-4xl" data-aos="fade-up">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="flex space-x-2">
+                        <span class="px-3 py-1 bg-purple-600/30 rounded-full text-sm">FPS</span>
+                        <span class="px-3 py-1 bg-green-600/30 rounded-full text-sm">Action</span>
+                    </div>
+                    <div class="flex items-center text-yellow-400">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                        <span class="ml-2 text-white">4.7</span>
+                    </div>
+                </div>
+                
+                <h1 id="gameTitle" class="text-5xl md:text-7xl font-bold mb-4"></h1>
+                <p id="gameTagline" class="text-xl text-gray-300 mb-8"></p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button id="playButton" onclick="playGame()" 
+                            class="px-8 py-4 gradient-bg rounded-full font-bold text-lg hover-lift smooth-transition">
+                        <i class="fas fa-play mr-2"></i>Play Now
+                    </button>
+                    <button onclick="toggleFavorite()" id="favoriteBtn"
+                            class="px-8 py-4 bg-gray-800/80 rounded-full font-bold text-lg hover:bg-gray-700/80 smooth-transition">
+                        <i class="far fa-heart mr-2"></i>Add to Favorites
+                    </button>
+                    <button onclick="shareGame()" 
+                            class="px-8 py-4 bg-gray-800/80 rounded-full font-bold text-lg hover:bg-gray-700/80 smooth-transition">
+                        <i class="fas fa-share-alt mr-2"></i>Share
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- About Game -->
+                <section data-aos="fade-up">
+                    <h2 class="text-2xl font-bold mb-6">About This Game</h2>
+                    <div id="gameDescription" class="prose prose-invert max-w-none">
+                        <!-- Game description will be loaded here -->
+                    </div>
+                </section>
+                
+                <!-- Screenshots -->
+                <section data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold">Screenshots</h2>
+                        <button onclick="viewAllScreenshots()" class="text-purple-400 hover:text-purple-300">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div id="screenshotsGrid" class="screenshot-grid">
+                        <!-- Screenshots will be loaded here -->
+                    </div>
+                </section>
+                
+                <!-- System Requirements -->
+                <section data-aos="fade-up" data-aos-delay="200">
+                    <h2 class="text-2xl font-bold mb-6">System Requirements</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gray-800/50 rounded-2xl p-6">
+                            <h3 class="text-xl font-bold mb-4 text-green-400">Minimum</h3>
+                            <ul id="minRequirements" class="requirements-list space-y-2">
+                                <!-- Requirements will be loaded here -->
+                            </ul>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-2xl p-6">
+                            <h3 class="text-xl font-bold mb-4 text-purple-400">Recommended</h3>
+                            <ul id="recRequirements" class="requirements-list space-y-2">
+                                <!-- Requirements will be loaded here -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Achievements -->
+                <section data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold">Achievements</h2>
+                        <button onclick="viewAllAchievements()" class="text-purple-400 hover:text-purple-300">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div id="achievementsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Achievements will be loaded here -->
+                    </div>
+                </section>
+            </div>
+            
+            <!-- Right Column -->
+            <div class="space-y-8">
+                <!-- Game Stats -->
+                <div class="bg-gray-800/50 rounded-2xl p-6" data-aos="fade-left">
+                    <h3 class="text-xl font-bold mb-6">Game Stats</h3>
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Active Players</span>
+                            <span id="activePlayers" class="text-xl font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Total Matches</span>
+                            <span id="totalMatches" class="text-xl font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Average Play Time</span>
+                            <span id="avgPlayTime" class="text-xl font-bold">0h</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Release Date</span>
+                            <span id="releaseDate" class="text-xl font-bold">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Developer</span>
+                            <span id="developer" class="text-xl font-bold">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Publisher</span>
+                            <span id="publisher" class="text-xl font-bold">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Available Platforms -->
+                <div class="bg-gray-800/50 rounded-2xl p-6" data-aos="fade-left" data-aos-delay="100">
+                    <h3 class="text-xl font-bold mb-6">Available On</h3>
+                    <div id="platformsList" class="space-y-3">
+                        <!-- Platforms will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Top Players -->
+                <div class="bg-gray-800/50 rounded-2xl p-6" data-aos="fade-left" data-aos-delay="200">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Top Players</h3>
+                        <button onclick="viewLeaderboard()" class="text-sm text-purple-400 hover:text-purple-300">
+                            View All
+                        </button>
+                    </div>
+                    <div id="topPlayers" class="space-y-3">
+                        <!-- Top players will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Active Tournaments -->
+                <div class="bg-gray-800/50 rounded-2xl p-6" data-aos="fade-left" data-aos-delay="300">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Active Tournaments</h3>
+                        <button onclick="viewTournaments()" class="text-sm text-purple-400 hover:text-purple-300">
+                            View All
+                        </button>
+                    </div>
+                    <div id="activeTournaments" class="space-y-4">
+                        <!-- Tournaments will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reviews Section -->
+        <section class="mt-12 pt-12 border-t border-gray-800" data-aos="fade-up">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold">Player Reviews</h2>
+                <button onclick="writeReview()" class="px-6 py-3 gradient-bg rounded-full font-bold hover-lift smooth-transition">
+                    <i class="fas fa-pen mr-2"></i>Write Review
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="reviewsGrid">
+                <!-- Reviews will be loaded here -->
+            </div>
+        </section>
+        
+        <!-- Similar Games -->
+        <section class="mt-12 pt-12 border-t border-gray-800" data-aos="fade-up">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold">Similar Games</h2>
+                <a href="/games.html" class="text-purple-400 hover:text-purple-300 smooth-transition">
+                    Browse All <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            <div id="similarGames" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Similar games will be loaded here -->
+            </div>
+        </section>
+    </div>
+    
+    <!-- Write Review Modal -->
+    <div id="reviewModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-2xl modal-box">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Write a Review</h3>
+                    <button onclick="closeReviewModal()" class="text-2xl text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="reviewForm" class="space-y-6">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Rating</label>
+                        <div class="flex space-x-2" id="ratingStars">
+                            <i class="fas fa-star text-2xl text-gray-400 cursor-pointer hover:text-yellow-400" data-rating="1"></i>
+                            <i class="fas fa-star text-2xl text-gray-400 cursor-pointer hover:text-yellow-400" data-rating="2"></i>
+                            <i class="fas fa-star text-2xl text-gray-400 cursor-pointer hover:text-yellow-400" data-rating="3"></i>
+                            <i class="fas fa-star text-2xl text-gray-400 cursor-pointer hover:text-yellow-400" data-rating="4"></i>
+                            <i class="fas fa-star text-2xl text-gray-400 cursor-pointer hover:text-yellow-400" data-rating="5"></i>
+                        </div>
+                        <input type="hidden" id="reviewRating" value="5">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-2">Review Title</label>
+                        <input type="text" id="reviewTitle" required 
+                               placeholder="Share your experience"
+                               class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-2">Your Review</label>
+                        <textarea id="reviewContent" rows="6" required
+                                  placeholder="Write your detailed review here..."
+                                  class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                    </div>
+                    
+                    <div class="flex space-x-4 pt-4">
+                        <button type="button" onclick="closeReviewModal()" 
+                                class="flex-1 py-3 bg-gray-700 rounded-lg font-bold hover:bg-gray-600 smooth-transition">
+                            Cancel
+                        </button>
+                        <button type="submit" id="submitReviewBtn"
+                                class="flex-1 gradient-bg text-white py-3 rounded-lg font-bold hover-lift smooth-transition">
+                            Submit Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Screenshot Modal -->
+    <div id="screenshotModal" class="fixed inset-0 bg-black bg-opacity-90 hidden flex items-center justify-center z-50 p-4">
+        <div class="relative w-full max-w-6xl">
+            <button onclick="closeScreenshotModal()" 
+                    class="absolute -top-12 right-0 text-3xl text-white hover:text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="screenshotFull" src="" alt="Screenshot" class="w-full h-auto rounded-lg">
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                            <i class="fas fa-gamepad text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-2">© 2024 The Ultimate Gaming Community</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Terms of Service</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Support</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let currentGame = null;
+        let currentGameId = null;
+        let userRating = 0;
+        
+        // Get game ID from URL
+        document.addEventListener('DOMContentLoaded', async function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentGameId = urlParams.get('id');
+            
+            if (!currentGameId) {
+                window.location.href = '/games.html';
+                return;
+            }
+            
+            await loadGameDetails();
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        });
+        
+        // Load game details
+        async function loadGameDetails() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}`);
+                currentGame = await response.json();
+                
+                if (!currentGame) {
+                    window.location.href = '/games.html';
+                    return;
+                }
+                
+                updateGameUI();
+                
+            } catch (error) {
+                console.error('Error loading game:', error);
+                document.getElementById('loadingOverlay').innerHTML = `
+                    <div class="text-center">
+                        <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+                        <p class="text-white text-lg">Failed to load game details</p>
+                        <button onclick="window.location.href='/games.html'" 
+                                class="mt-4 px-6 py-3 bg-purple-600 rounded-full hover:bg-purple-700">
+                            Back to Games
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // Update game UI
+        function updateGameUI() {
+            if (!currentGame) return;
+            
+            // Set hero background
+            document.getElementById('gameHeroBg').style.backgroundImage = 
+                `url('${currentGame.coverImage || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f'}')`;
+            
+            // Update basic info
+            document.getElementById('gameTitle').textContent = currentGame.title;
+            document.getElementById('gameTagline').textContent = currentGame.tagline || 'An epic gaming experience';
+            document.getElementById('gameDescription').innerHTML = 
+                `<p class="text-lg text-gray-300">${currentGame.description || 'No description available.'}</p>`;
+            
+            // Update stats
+            document.getElementById('activePlayers').textContent = 
+                currentGame.activePlayers ? currentGame.activePlayers.toLocaleString() : '0';
+            document.getElementById('totalMatches').textContent = 
+                currentGame.totalMatches ? currentGame.totalMatches.toLocaleString() : '0';
+            document.getElementById('avgPlayTime').textContent = 
+                currentGame.avgPlayTime ? `${currentGame.avgPlayTime}h` : '0h';
+            document.getElementById('releaseDate').textContent = 
+                currentGame.releaseDate ? new Date(currentGame.releaseDate).toLocaleDateString() : 'Unknown';
+            document.getElementById('developer').textContent = currentGame.developer || 'Unknown';
+            document.getElementById('publisher').textContent = currentGame.publisher || 'Unknown';
+            
+            // Update platforms
+            const platformsList = document.getElementById('platformsList');
+            if (currentGame.platform && currentGame.platform.length > 0) {
+                platformsList.innerHTML = currentGame.platform.map(platform => `
+                    <div class="flex items-center space-x-3 p-3 bg-gray-800/50 rounded-lg">
+                        <i class="fas fa-${getPlatformIcon(platform)} text-purple-400 text-xl"></i>
+                        <span>${platform}</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Load screenshots
+            loadScreenshots();
+            
+            // Load requirements
+            loadRequirements();
+            
+            // Load achievements
+            loadAchievements();
+            
+            // Load top players
+            loadTopPlayers();
+            
+            // Load tournaments
+            loadTournaments();
+            
+            // Load reviews
+            loadReviews();
+            
+            // Load similar games
+            loadSimilarGames();
+            
+            // Check if game is in favorites
+            checkFavoriteStatus();
+        }
+        
+        // Get platform icon
+        function getPlatformIcon(platform) {
+            const icons = {
+                'PC': 'desktop',
+                'PlayStation': 'playstation',
+                'Xbox': 'xbox',
+                'Nintendo Switch': 'gamepad',
+                'Mobile': 'mobile-alt',
+                'Mac': 'apple'
+            };
+            return icons[platform] || 'gamepad';
+        }
+        
+        // Load screenshots
+        async function loadScreenshots() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/screenshots`);
+                const screenshots = await response.json();
+                
+                const grid = document.getElementById('screenshotsGrid');
+                
+                if (screenshots && screenshots.length > 0) {
+                    grid.innerHTML = screenshots.slice(0, 6).map((screenshot, index) => `
+                        <div class="screenshot-item" onclick="viewScreenshot(${index})">
+                            <img src="${screenshot.url}" alt="Screenshot ${index + 1}" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <i class="fas fa-image text-4xl text-gray-600 mb-4"></i>
+                            <p class="text-gray-400">No screenshots available</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading screenshots:', error);
+            }
+        }
+        
+        // Load requirements
+        async function loadRequirements() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/requirements`);
+                const requirements = await response.json();
+                
+                const minList = document.getElementById('minRequirements');
+                const recList = document.getElementById('recRequirements');
+                
+                if (requirements.minimum) {
+                    minList.innerHTML = Object.entries(requirements.minimum).map(([key, value]) => `
+                        <li>
+                            <span class="text-gray-400">${key}:</span>
+                            <span class="ml-2">${value}</span>
+                        </li>
+                    `).join('');
+                }
+                
+                if (requirements.recommended) {
+                    recList.innerHTML = Object.entries(requirements.recommended).map(([key, value]) => `
+                        <li>
+                            <span class="text-gray-400">${key}:</span>
+                            <span class="ml-2">${value}</span>
+                        </li>
+                    `).join('');
+                }
+                
+            } catch (error) {
+                console.error('Error loading requirements:', error);
+            }
+        }
+        
+        // Load achievements
+        async function loadAchievements() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/achievements`);
+                const achievements = await response.json();
+                
+                const grid = document.getElementById('achievementsGrid');
+                
+                if (achievements && achievements.length > 0) {
+                    grid.innerHTML = achievements.slice(0, 4).map(achievement => `
+                        <div class="achievement-card ${getAchievementClass(achievement.rarity)}">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                                    <img src="${achievement.icon}" alt="${achievement.name}" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-2">${achievement.name}</h4>
+                                    <p class="text-sm text-gray-300">${achievement.description}</p>
+                                    <div class="mt-3 flex items-center justify-between">
+                                        <span class="text-xs px-2 py-1 bg-gray-700 rounded-full">
+                                            ${achievement.rarity}
+                                        </span>
+                                        <span class="text-sm text-gray-400">
+                                            ${achievement.unlocked || 0}% unlocked
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <i class="fas fa-medal text-4xl text-gray-600 mb-4"></i>
+                            <p class="text-gray-400">No achievements available</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading achievements:', error);
+            }
+        }
+        
+        // Get achievement class based on rarity
+        function getAchievementClass(rarity) {
+            const classes = {
+                'Common': '',
+                'Rare': 'achievement-rare',
+                'Epic': 'achievement-epic',
+                'Legendary': 'achievement-legendary'
+            };
+            return classes[rarity] || '';
+        }
+        
+        // Load top players
+        async function loadTopPlayers() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/leaderboard?limit=5`);
+                const leaderboard = await response.json();
+                
+                const container = document.getElementById('topPlayers');
+                
+                if (leaderboard && leaderboard.length > 0) {
+                    container.innerHTML = leaderboard.map((player, index) => `
+                        <div class="player-card">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-lg font-bold text-gray-400">${index + 1}</span>
+                                    <img src="${player.user.avatar}" alt="${player.user.username}" 
+                                         class="w-10 h-10 rounded-full">
+                                    <div>
+                                        <h4 class="font-bold">${player.user.username}</h4>
+                                        <p class="text-sm text-gray-400">Level ${player.level || 1}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-bold">${player.rating || 0}</div>
+                                    <div class="text-xs text-gray-400">ELO</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="text-center py-6 text-gray-400">
+                            <p>No player data available</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading top players:', error);
+            }
+        }
+        
+        // Load tournaments
+        async function loadTournaments() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/tournaments?status=active&limit=3`);
+                const tournaments = await response.json();
+                
+                const container = document.getElementById('activeTournaments');
+                
+                if (tournaments && tournaments.length > 0) {
+                    container.innerHTML = tournaments.map(tournament => `
+                        <div class="bg-gray-800/50 rounded-lg p-4 hover:bg-gray-800 cursor-pointer" 
+                             onclick="viewTournament('${tournament._id}')">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="font-bold">${tournament.title}</h4>
+                                <span class="text-sm px-2 py-1 bg-purple-600/30 rounded-full">
+                                    ${tournament.participants || 0} joined
+                                </span>
+                            </div>
+                            <div class="flex justify-between text-sm text-gray-400">
+                                <span>Prize: $${tournament.prizePool?.toLocaleString() || 0}</span>
+                                <span>${new Date(tournament.startDate).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="text-center py-6 text-gray-400">
+                            <p>No active tournaments</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading tournaments:', error);
+            }
+        }
+        
+        // Load reviews
+        async function loadReviews() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/reviews?limit=4`);
+                const reviews = await response.json();
+                
+                const grid = document.getElementById('reviewsGrid');
+                
+                if (reviews && reviews.length > 0) {
+                    grid.innerHTML = reviews.map(review => `
+                        <div class="review-card">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <img src="${review.user.avatar}" alt="${review.user.username}" 
+                                         class="w-12 h-12 rounded-full">
+                                    <div>
+                                        <h4 class="font-bold">${review.user.username}</h4>
+                                        <div class="flex items-center text-yellow-400 text-sm">
+                                            ${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="text-sm text-gray-400">
+                                    ${new Date(review.createdAt).toLocaleDateString()}
+                                </span>
+                            </div>
+                            <h5 class="font-bold mb-2">${review.title}</h5>
+                            <p class="text-gray-300">${review.content}</p>
+                            <div class="mt-4 flex items-center space-x-4 text-sm text-gray-400">
+                                <button onclick="likeReview('${review._id}')" class="hover:text-white">
+                                    <i class="fas fa-thumbs-up mr-1"></i> ${review.likes || 0}
+                                </button>
+                                <button onclick="replyToReview('${review._id}')" class="hover:text-white">
+                                    <i class="fas fa-reply mr-1"></i> Reply
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <i class="fas fa-comment text-4xl text-gray-600 mb-4"></i>
+                            <p class="text-gray-400">No reviews yet. Be the first!</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+            }
+        }
+        
+        // Load similar games
+        async function loadSimilarGames() {
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/similar`);
+                const similarGames = await response.json();
+                
+                const container = document.getElementById('similarGames');
+                
+                if (similarGames && similarGames.length > 0) {
+                    container.innerHTML = similarGames.slice(0, 3).map(game => `
+                        <div class="bg-gray-800/50 rounded-2xl overflow-hidden cursor-pointer hover:bg-gray-800 smooth-transition" 
+                             onclick="window.location.href='/game.html?id=${game._id}'">
+                            <div class="h-40 bg-cover bg-center" style="background-image: url('${game.coverImage}')"></div>
+                            <div class="p-4">
+                                <h4 class="font-bold mb-2">${game.title}</h4>
+                                <p class="text-sm text-gray-400 mb-3 line-clamp-2">${game.description}</p>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center text-yellow-400">
+                                        <i class="fas fa-star mr-1"></i>
+                                        <span>${game.rating?.toFixed(1) || 0}</span>
+                                    </div>
+                                    <span class="text-sm text-gray-400">
+                                        ${game.activePlayers?.toLocaleString() || 0} players
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                
+            } catch (error) {
+                console.error('Error loading similar games:', error);
+            }
+        }
+        
+        // Check if game is in favorites
+        async function checkFavoriteStatus() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/favorite`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateFavoriteButton(data.isFavorite);
+                }
+            } catch (error) {
+                console.error('Error checking favorite status:', error);
+            }
+        }
+        
+        // Update favorite button
+        function updateFavoriteButton(isFavorite) {
+            const button = document.getElementById('favoriteBtn');
+            if (isFavorite) {
+                button.innerHTML = '<i class="fas fa-heart mr-2"></i>Remove from Favorites';
+                button.classList.remove('bg-gray-800/80');
+                button.classList.add('bg-red-600/30', 'text-red-400');
+            } else {
+                button.innerHTML = '<i class="far fa-heart mr-2"></i>Add to Favorites';
+                button.classList.remove('bg-red-600/30', 'text-red-400');
+                button.classList.add('bg-gray-800/80');
+            }
+        }
+        
+        // Toggle favorite
+        async function toggleFavorite() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/games/${currentGameId}/favorite`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action: 'toggle' })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateFavoriteButton(data.isFavorite);
+                }
+            } catch (error) {
+                console.error('Error toggling favorite:', error);
+                alert('Failed to update favorites');
+            }
+        }
+        
+        // Play game
+        function playGame() {
+            if (currentGame && currentGame.playLink) {
+                window.open(currentGame.playLink, '_blank');
+            } else {
+                alert('Play link is not available for this game.');
+            }
+        }
+        
+        // Share game
+        function shareGame() {
+            const url = window.location.href;
+            const title = currentGame?.title || 'Check out this game!';
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: title,
+                    text: `Check out ${title} on Bulldrop Gaming!`,
+                    url: url
+                });
+            } else {
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('Game link copied to clipboard!');
+                });
+            }
+        }
+        
+        // View screenshot
+        let currentScreenshots = [];
+        function viewScreenshot(index) {
+            const screenshots = document.querySelectorAll('.screenshot-item img');
+            if (screenshots.length > index) {
+                const img = screenshots[index];
+                document.getElementById('screenshotFull').src = img.src;
+                document.getElementById('screenshotModal').classList.remove('hidden');
+            }
+        }
+        
+        function closeScreenshotModal() {
+            document.getElementById('screenshotModal').classList.add('hidden');
+        }
+        
+        function viewAllScreenshots() {
+            alert('All screenshots view coming soon!');
+        }
+        
+        function viewAllAchievements() {
+            alert('All achievements view coming soon!');
+        }
+        
+        function viewLeaderboard() {
+            window.location.href = `/leaderboards.html?game=${currentGameId}`;
+        }
+        
+        function viewTournaments() {
+            window.location.href = `/tournaments.html?game=${currentGameId}`;
+        }
+        
+        function viewTournament(tournamentId) {
+            window.location.href = `/tournament.html?id=${tournamentId}`;
+        }
+        
+        // Write review
+        function writeReview() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+                return;
+            }
+            
+            document.getElementById('reviewModal').classList.remove('hidden');
+            setupRatingStars();
+        }
+        
+        function setupRatingStars() {
+            const stars = document.querySelectorAll('#ratingStars i');
+            const ratingInput = document.getElementById('reviewRating');
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    ratingInput.value = rating;
+                    
+                    stars.forEach((s, index) => {
+                        if (index < rating) {
+                            s.classList.remove('text-gray-400');
+                            s.classList.add('text-yellow-400');
+                        } else {
+                            s.classList.remove('text-yellow-400');
+                            s.classList.add('text-gray-400');
+                        }
+                    });
+                });
+            });
+        }
+        
+        function closeReviewModal() {
+            document.getElementById('reviewModal').classList.add('hidden');
+            document.getElementById('reviewForm').reset();
+            
+            // Reset stars
+            const stars = document.querySelectorAll('#ratingStars i');
+            stars.forEach((star, index) => {
+                if (index < 5) {
+                    star.classList.remove('text-gray-400');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-400');
+                }
+            });
+        }
+        
+        // Submit review
+        document.getElementById('reviewForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            const submitBtn = document.getElementById('submitReviewBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>';
+            submitBtn.disabled = true;
+            
+            try {
+                const reviewData = {
+                    title: document.getElementById('reviewTitle').value,
+                    content: document.getElementById('reviewContent').value,
+                    rating: parseInt(document.getElementById('reviewRating').value),
+                    gameId: currentGameId
+                };
+                
+                const response = await fetch('/api/reviews', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(reviewData)
+                });
+                
+                if (response.ok) {
+                    alert('Review submitted successfully!');
+                    closeReviewModal();
+                    loadReviews(); // Refresh reviews
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Failed to submit review');
+                }
+                
+            } catch (error) {
+                console.error('Error submitting review:', error);
+                alert('Failed to submit review');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Like review
+        async function likeReview(reviewId) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/reviews/${reviewId}/like`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    loadReviews(); // Refresh reviews
+                }
+            } catch (error) {
+                console.error('Error liking review:', error);
+            }
+        }
+        
+        // Reply to review
+        function replyToReview(reviewId) {
+            const reply = prompt('Enter your reply:');
+            if (reply && reply.trim()) {
+                // In production, implement reply functionality
+                alert('Reply feature coming soon!');
+            }
+        }
+    </script>
+</body>
+</html>

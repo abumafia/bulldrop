@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Bulldrop Club</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        }
+        
+        .particles-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #8b5cf6, #ec4899);
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .wave-animation {
+            animation: wave 2s infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+    <!-- Animated Background -->
+    <div class="particles-bg" id="particles"></div>
+    
+    <!-- Login Container -->
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-8" data-aos="fade-down">
+            <a href="/" class="inline-flex items-center space-x-3 group">
+                <div class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center group-hover:scale-110 smooth-transition wave-animation">
+                    <i class="fas fa-fire text-white text-2xl"></i>
+                </div>
+                <div class="text-left">
+                    <h1 class="text-3xl font-bold gradient-text">Bulldrop</h1>
+                    <p class="text-gray-400 text-sm">Welcome back!</p>
+                </div>
+            </a>
+        </div>
+        
+        <!-- Login Card -->
+        <div class="glassmorphism rounded-2xl p-8 shadow-2xl" data-aos="fade-up" data-aos-delay="100">
+            <h2 class="text-2xl font-bold mb-2 text-center">Sign In to Your Account</h2>
+            <p class="text-gray-400 text-center mb-8">Enter your credentials to continue</p>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-6">
+                <!-- Email Input -->
+                <div class="space-y-2">
+                    <label class="block text-gray-300 font-medium">
+                        <i class="fas fa-envelope mr-2"></i>Email Address
+                    </label>
+                    <div class="relative">
+                        <input type="email" 
+                               name="email" 
+                               required
+                               placeholder="you@example.com"
+                               class="w-full bg-gray-800 rounded-lg px-4 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition input-focus">
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-400 mt-1 hidden" id="emailError">
+                        Please enter a valid email address
+                    </div>
+                </div>
+                
+                <!-- Password Input -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-gray-300 font-medium">
+                            <i class="fas fa-lock mr-2"></i>Password
+                        </label>
+                        <a href="#" class="text-sm text-purple-400 hover:text-purple-300 smooth-transition">
+                            Forgot password?
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <input type="password" 
+                               name="password" 
+                               required
+                               placeholder="••••••••"
+                               class="w-full bg-gray-800 rounded-lg px-4 py-3 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition input-focus">
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <button type="button" 
+                                class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
+                                onclick="togglePassword()">
+                            <i class="fas fa-eye" id="passwordToggle"></i>
+                        </button>
+                    </div>
+                    <div class="text-sm text-gray-400 mt-1 hidden" id="passwordError">
+                        Password must be at least 6 characters
+                    </div>
+                </div>
+                
+                <!-- Remember Me -->
+                <div class="flex items-center">
+                    <input type="checkbox" 
+                           name="remember"
+                           id="remember"
+                           class="w-4 h-4 bg-gray-800 rounded focus:ring-purple-500">
+                    <label for="remember" class="ml-2 text-gray-300">
+                        Remember me for 30 days
+                    </label>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" 
+                        id="submitBtn"
+                        class="w-full gradient-bg text-white py-4 rounded-xl font-bold text-lg hover-lift smooth-transition relative overflow-hidden group">
+                    <span class="relative z-10 flex items-center justify-center">
+                        <i class="fas fa-sign-in-alt mr-3"></i>
+                        Sign In
+                    </span>
+                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 smooth-transition"></div>
+                </button>
+                
+                <!-- Divider -->
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-700"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-gray-900 text-gray-400">Or continue with</span>
+                    </div>
+                </div>
+                
+                <!-- Social Login -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button type="button"
+                            class="py-3 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition flex items-center justify-center space-x-2">
+                        <i class="fab fa-google text-red-400"></i>
+                        <span>Google</span>
+                    </button>
+                    <button type="button"
+                            class="py-3 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition flex items-center justify-center space-x-2">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub</span>
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Sign Up Link -->
+            <div class="mt-8 text-center">
+                <p class="text-gray-400">
+                    Don't have an account?
+                    <a href="/register.html" class="text-purple-400 font-semibold hover:text-purple-300 smooth-transition ml-1">
+                        Sign up free
+                        <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+        
+        <!-- Features -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-center" data-aos="fade-up" data-aos-delay="200">
+            <div class="p-4 glassmorphism rounded-xl">
+                <i class="fas fa-shield-alt text-purple-400 text-2xl mb-2"></i>
+                <p class="text-sm text-gray-300">Secure & Encrypted</p>
+            </div>
+            <div class="p-4 glassmorphism rounded-xl">
+                <i class="fas fa-bolt text-yellow-400 text-2xl mb-2"></i>
+                <p class="text-sm text-gray-300">Lightning Fast</p>
+            </div>
+            <div class="p-4 glassmorphism rounded-xl">
+                <i class="fas fa-users text-green-400 text-2xl mb-2"></i>
+                <p class="text-sm text-gray-300">Join Community</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+            <p class="text-white text-lg">Signing you in...</p>
+        </div>
+    </div>
+    
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        // Create animated particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 60 + 20;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                particle.style.opacity = Math.random() * 0.2 + 0.1;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.querySelector('input[name="password"]');
+            const toggleIcon = document.getElementById('passwordToggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            const email = document.querySelector('input[name="email"]');
+            const password = document.querySelector('input[name="password"]');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+            
+            // Reset errors
+            emailError.classList.add('hidden');
+            passwordError.classList.add('hidden');
+            email.classList.remove('border-red-500');
+            password.classList.remove('border-red-500');
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                emailError.classList.remove('hidden');
+                email.classList.add('border-red-500');
+                isValid = false;
+            }
+            
+            // Password validation
+            if (password.value.length < 6) {
+                passwordError.classList.remove('hidden');
+                password.classList.add('border-red-500');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const data = {
+                email: formData.get('email'),
+                password: formData.get('password')
+            };
+            
+            // Show loading
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mr-3"></div>
+                    Signing in...
+                </div>
+            `;
+            submitBtn.disabled = true;
+            
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Store token and user data
+                    localStorage.setItem('token', result.token);
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    
+                    // Show success message
+                    submitBtn.innerHTML = `
+                        <div class="flex items-center justify-center text-green-300">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            Success! Redirecting...
+                        </div>
+                    `;
+                    
+                    // Wait a moment then redirect
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 1500);
+                    
+                } else {
+                    // Show error
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    document.getElementById('loadingOverlay').classList.add('hidden');
+                    
+                    alert(result.error || 'Login failed. Please check your credentials.');
+                    
+                    // Shake animation for error
+                    const form = document.getElementById('loginForm');
+                    form.classList.add('animate__animated', 'animate__headShake');
+                    setTimeout(() => {
+                        form.classList.remove('animate__animated', 'animate__headShake');
+                    }, 500);
+                }
+                
+            } catch (error) {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                
+                alert('Network error. Please check your connection and try again.');
+                console.error('Login error:', error);
+            }
+        });
+        
+        // Check if already logged in
+        if (localStorage.getItem('token')) {
+            window.location.href = '/dashboard.html';
+        }
+        
+        // Create particles on load
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            
+            // Add some interactive effects
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('ring-2', 'ring-purple-500');
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('ring-2', 'ring-purple-500');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

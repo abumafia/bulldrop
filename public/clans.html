@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clans | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        .clan-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .clan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        .clan-banner {
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .clan-tag {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .member-role-leader {
+            background: linear-gradient(135deg, #ffd700, #daa520);
+        }
+        
+        .member-role-officer {
+            background: linear-gradient(135deg, #c0c0c0, #a9a9a9);
+        }
+        
+        .member-role-member {
+            background: linear-gradient(135deg, #cd7f32, #8b4513);
+        }
+        
+        .recruitment-open {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+          .modal-box {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/clans.html" class="text-purple-400 font-medium">Clans</a>
+                    <a href="/tournaments.html" class="hover:text-purple-400 smooth-transition">Tournaments</a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">My Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative py-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-gray-900 to-gray-900"></div>
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?auto=format&fit=crop&w=2000')] opacity-10 bg-cover bg-center"></div>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="max-w-4xl mx-auto text-center" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    Find Your <span class="gradient-text">Clan</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Join thousands of clans, compete in tournaments, and play with friends.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="createClan()" 
+                           class="px-8 py-4 gradient-bg rounded-full font-bold text-lg hover-lift smooth-transition">
+                        <i class="fas fa-plus mr-2"></i>Create Clan
+                    </button>
+                    <a href="#featured" 
+                       class="px-8 py-4 glassmorphism rounded-full font-bold text-lg hover-lift smooth-transition">
+                       <i class="fas fa-users mr-2"></i>Browse Clans
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Featured Clans -->
+        <section id="featured" class="mb-16" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold">🏆 Featured Clans</h2>
+                <div class="flex space-x-3">
+                    <button onclick="filterClans('all')" 
+                            class="px-4 py-2 bg-purple-600 rounded-full text-sm">All</button>
+                    <button onclick="filterClans('recruiting')" 
+                            class="px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">Recruiting</button>
+                    <button onclick="filterClans('competitive')" 
+                            class="px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">Competitive</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="featuredClans">
+                <!-- Clans will be loaded here -->
+            </div>
+        </section>
+        
+        <!-- All Clans -->
+        <section data-aos="fade-up" data-aos-delay="100">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold">All Clans</h2>
+                <div class="relative">
+                    <input type="text" 
+                           placeholder="Search clans..."
+                           class="bg-gray-800 rounded-full px-6 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           oninput="searchClans(this.value)">
+                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+            
+            <!-- Clan Filters -->
+            <div class="glassmorphism rounded-2xl p-6 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Game</label>
+                        <select class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="filterByGame(this.value)">
+                            <option value="">All Games</option>
+                            <option value="valorant">Valorant</option>
+                            <option value="league">League of Legends</option>
+                            <option value="csgo">CS:GO</option>
+                            <option value="fortnite">Fortnite</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Region</label>
+                        <select class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="filterByRegion(this.value)">
+                            <option value="">All Regions</option>
+                            <option value="na">North America</option>
+                            <option value="eu">Europe</option>
+                            <option value="asia">Asia</option>
+                            <option value="oce">Oceania</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Sort By</label>
+                        <select class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="sortClans(this.value)">
+                            <option value="members">Most Members</option>
+                            <option value="winrate">Highest Win Rate</option>
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Clans Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="clansGrid">
+                <!-- Clans will be loaded here -->
+            </div>
+            
+            <!-- Pagination -->
+            <div class="mt-8 flex justify-center">
+                <div class="flex space-x-2" id="clansPagination">
+                    <!-- Pagination will be generated here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- How It Works -->
+        <section class="mt-16 pt-16 border-t border-gray-800" data-aos="fade-up">
+            <h2 class="text-2xl font-bold text-center mb-12">How Clans Work</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-search text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Find Your Clan</h3>
+                    <p class="text-gray-400">Browse through thousands of clans based on games, skill level, and playstyle.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-plus text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Join & Play</h3>
+                    <p class="text-gray-400">Apply to join clans, play with teammates, and participate in clan events.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-trophy text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Compete & Win</h3>
+                    <p class="text-gray-400">Enter tournaments, climb leaderboards, and earn rewards with your clan.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Create Clan Modal -->
+    <div id="createClanModal"
+     class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 overflow-y-auto">
+        <div class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-gray-800 rounded-2xl w-full max-w-2xl modal-box">
+                <h3 class="text-2xl font-bold mb-6">Create New Clan</h3>
+                <form id="clanForm" class="space-y-6">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Clan Name</label>
+                        <input type="text" 
+                               id="clanName"
+                               required
+                               placeholder="Enter clan name"
+                               class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-2">Clan Tag (Max 4 characters)</label>
+                        <input type="text" 
+                               id="clanTag"
+                               required
+                               maxlength="4"
+                               placeholder="e.g., PRO"
+                               class="w-full bg-gray-700 rounded-lg px-4 py-3 uppercase focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-2">Description</label>
+                        <textarea id="clanDescription" 
+                                  rows="4"
+                                  required
+                                  placeholder="Tell people about your clan..."
+                                  class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-2">Games</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" name="games" value="valorant" class="mr-3">
+                                <span>Valorant</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" name="games" value="league" class="mr-3">
+                                <span>League of Legends</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" name="games" value="csgo" class="mr-3">
+                                <span>CS:GO</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" name="games" value="fortnite" class="mr-3">
+                                <span>Fortnite</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" name="games" value="dota" class="mr-3">
+                                <span>Dota 2</span>
+                            </label>
+                            <label class="flex items-center p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" name="games" value="overwatch" class="mr-3">
+                                <span>Overwatch</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-2">Requirements (Optional)</label>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-sm text-gray-400 mb-1">Minimum Rank</label>
+                                <select id="minRank" class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                                    <option value="">Any Rank</option>
+                                    <option value="Bronze">Bronze</option>
+                                    <option value="Silver">Silver</option>
+                                    <option value="Gold">Gold</option>
+                                    <option value="Platinum">Platinum</option>
+                                    <option value="Diamond">Diamond</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-400 mb-1">Minimum Level</label>
+                                <input type="number" 
+                                       id="minLevel"
+                                       min="1"
+                                       class="w-full bg-gray-700 rounded-lg px-4 py-3"
+                                       placeholder="Any level">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-2">Discord Link (Optional)</label>
+                        <input type="url" 
+                               id="discordLink"
+                               placeholder="https://discord.gg/..."
+                               class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    
+                    <div class="flex space-x-4 pt-4">
+                        <button type="button" 
+                                onclick="closeCreateClanModal()"
+                                class="flex-1 py-3 bg-gray-700 rounded-lg font-bold hover:bg-gray-600 smooth-transition">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                                id="createClanBtn"
+                                class="flex-1 gradient-bg text-white py-3 rounded-lg font-bold hover-lift smooth-transition">
+                            Create Clan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let clans = [];
+        let currentPage = 1;
+        const clansPerPage = 9;
+        
+        // Load clans on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadClans();
+        });
+        
+        // Load clans
+        async function loadClans(page = 1) {
+            try {
+                const response = await fetch(`/api/clans?page=${page}&limit=${clansPerPage}`);
+                const data = await response.json();
+                
+                clans = data.clans || [];
+                
+                // Update featured clans
+                updateFeaturedClans(clans.slice(0, 3));
+                
+                // Update all clans grid
+                updateClansGrid(clans);
+                
+                // Update pagination
+                updateClansPagination(page, data.pagination.pages);
+                
+            } catch (error) {
+                console.error('Error loading clans:', error);
+            }
+        }
+        
+        // Update featured clans
+        function updateFeaturedClans(featuredClans) {
+            const container = document.getElementById('featuredClans');
+            
+            if (!featuredClans || featuredClans.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-3 text-center py-12">
+                        <i class="fas fa-users text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">No featured clans available</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = featuredClans.map(clan => `
+                <div class="clan-card rounded-2xl overflow-hidden smooth-transition cursor-pointer"
+                     onclick="viewClanDetails('${clan._id}')">
+                    <div class="clan-banner relative">
+                        ${clan.banner ? `
+                            <img src="${clan.banner}" alt="${clan.name}" class="w-full h-full object-cover">
+                        ` : ''}
+                        <div class="absolute -bottom-6 left-6">
+                            <div class="clan-tag w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg">
+                                ${clan.tag}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 pt-10">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="font-bold text-xl mb-1">${clan.name}</h3>
+                                <p class="text-gray-400 text-sm line-clamp-2">${clan.description}</p>
+                            </div>
+                            <span class="text-sm px-3 py-1 bg-green-500/20 text-green-400 rounded-full recruitment-open">
+                                Recruiting
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-users text-gray-400"></i>
+                                <span>${clan.stats?.totalMembers || 1} members</span>
+                            </div>
+                            <div class="text-sm text-gray-400">
+                                Win Rate: <span class="font-bold text-green-400">${clan.stats?.winRate || 0}%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${(clan.games || []).slice(0, 2).map(game => `
+                                <span class="text-xs px-2 py-1 bg-gray-700 rounded-full">${game.title || game}</span>
+                            `).join('')}
+                        </div>
+                        
+                        <button onclick="event.stopPropagation(); joinClan('${clan._id}')" 
+                                class="w-full py-2 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                            Join Clan
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Update clans grid
+        function updateClansGrid(clansList) {
+            const container = document.getElementById('clansGrid');
+            
+            if (!clansList || clansList.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-3 text-center py-12">
+                        <i class="fas fa-users text-4xl text-gray-600 mb-4"></i>
+                        <h3 class="text-xl font-bold mb-2">No Clans Found</h3>
+                        <p class="text-gray-400 mb-6">Try adjusting your filters or create a new clan!</p>
+                        <button onclick="createClan()" 
+                                class="px-6 py-3 gradient-bg rounded-full font-bold hover-lift smooth-transition">
+                            <i class="fas fa-plus mr-2"></i>Create Clan
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = clansList.map(clan => `
+                <div class="bg-gray-800/50 rounded-2xl p-6 hover:bg-gray-800 smooth-transition cursor-pointer"
+                     onclick="viewClanDetails('${clan._id}')">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                                ${clan.logo ? `
+                                    <img src="${clan.logo}" alt="${clan.name}" class="w-full h-full object-cover">
+                                ` : `
+                                    <div class="w-full h-full gradient-bg flex items-center justify-center">
+                                        <span class="font-bold text-xl">${clan.tag}</span>
+                                    </div>
+                                `}
+                            </div>
+                            <div>
+                                <h3 class="font-bold">${clan.name}</h3>
+                                <p class="text-sm text-gray-400 line-clamp-2">${clan.description}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-users text-gray-400"></i>
+                                <span class="text-sm">${clan.stats?.totalMembers || 1} members</span>
+                            </div>
+                            <div class="text-sm">
+                                <span class="text-green-400">${clan.stats?.winRate || 0}%</span> WR
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-gamepad text-gray-400"></i>
+                                <span class="text-sm">${(clan.games || []).length} games</span>
+                            </div>
+                            <div class="text-sm text-gray-400">
+                                Founded ${new Date(clan.createdAt).toLocaleDateString()}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        ${(clan.games || []).slice(0, 3).map(game => `
+                            <span class="text-xs px-2 py-1 bg-gray-700 rounded-full">${game.title || game}</span>
+                        `).join('')}
+                    </div>
+                    
+                    <button onclick="event.stopPropagation(); joinClan('${clan._id}')" 
+                            class="w-full py-2 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                        Join Clan
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // Update pagination
+        function updateClansPagination(currentPage, totalPages) {
+            const container = document.getElementById('clansPagination');
+            let html = '';
+            
+            if (currentPage > 1) {
+                html += `<button onclick="changeClansPage(${currentPage - 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-left"></i>
+                        </button>`;
+            }
+            
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button onclick="changeClansPage(${i})" 
+                          class="px-4 py-2 rounded-lg smooth-transition ${i === currentPage ? 'bg-purple-600' : 'bg-gray-800 hover:bg-gray-700'}">
+                          ${i}
+                        </button>`;
+            }
+            
+            if (currentPage < totalPages) {
+                html += `<button onclick="changeClansPage(${currentPage + 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-right"></i>
+                        </button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Change clans page
+        function changeClansPage(page) {
+            currentPage = page;
+            loadClans(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+// Create clan modal
+        function createClan() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Iltimos, avval tizimga kiring!');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            document.getElementById('createClanModal').classList.remove('hidden');
+        }
+
+        // Close create clan modal
+        function closeCreateClanModal() {
+            document.getElementById('createClanModal').classList.add('hidden');
+            document.getElementById('clanForm').reset();
+        }
+
+        // Submit clan form - ENG MUHIM O'ZGARTIRISHLAR SHU YERDA
+        document.getElementById('clanForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Token topilmadi. Qayta tizimga kiring.');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const games = Array.from(document.querySelectorAll('input[name="games"]:checked'))
+                .map(checkbox => checkbox.value);
+
+            // Undefined fieldlarni tozalash (backendda xato chiqmasligi uchun)
+            const clanData = {
+                name: document.getElementById('clanName').value.trim(),
+                tag: document.getElementById('clanTag').value.trim().toUpperCase(),
+                description: document.getElementById('clanDescription').value.trim(),
+                games: games.length > 0 ? games : [], // bo'sh array
+                discordLink: document.getElementById('discordLink').value.trim() || undefined,
+                requirements: {}
+            };
+
+            // requirements ni faqat qiymat bo'lsa qo'shish
+            const minRank = document.getElementById('minRank').value;
+            if (minRank) clanData.requirements.minRank = minRank;
+
+            const minLevel = document.getElementById('minLevel').value;
+            if (minLevel && parseInt(minLevel) > 0) {
+                clanData.requirements.minLevel = parseInt(minLevel);
+            }
+
+            // Agar requirements bo'sh bo'lsa, umuman yubormaslik
+            if (Object.keys(clanData.requirements).length === 0) {
+                delete clanData.requirements;
+            }
+
+            const submitBtn = document.getElementById('createClanBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="flex items-center justify-center"><div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mr-3"></div>Creating...</div>';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/clans', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(clanData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Clan created:', result);
+                    submitBtn.innerHTML = '<div class="flex items-center justify-center text-green-300"><i class="fas fa-check-circle mr-3"></i>Created!</div>';
+
+                    setTimeout(() => {
+                        closeCreateClanModal();
+                        loadClans(currentPage); // reload clans
+                        alert('Clan muvaffaqiyatli yaratildi!');
+                    }, 1500);
+                } else {
+                    // Xato javobini o'qish (backend error message)
+                    let errorMsg = 'Clan yaratib bo\'lmadi.';
+                    try {
+                        const errData = await response.json();
+                        errorMsg += ' ' + (errData.error || errData.message || '');
+                    } catch {}
+                    alert(errorMsg + ` (Status: ${response.status})`);
+                    console.error('Clan create error:', response.status, errorMsg);
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                alert('Tarmoq xatosi. Server ishlayaptimi? (localhost:3000)');
+            } finally {
+                // Har doim tugatish
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 2000);
+            }
+        });
+        
+        // Join clan
+        async function joinClan(clanId) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            if (confirm('Are you sure you want to join this clan?')) {
+                try {
+                    const response = await fetch(`/api/clans/${clanId}/join`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        alert('Successfully joined the clan!');
+                    } else {
+                        const error = await response.json();
+                        alert(error.error || 'Failed to join clan');
+                    }
+                } catch (error) {
+                    console.error('Error joining clan:', error);
+                    alert('Failed to join clan');
+                }
+            }
+        }
+        
+        // View clan details
+        function viewClanDetails(clanId) {
+            // In production, implement clan details page
+            window.location.href = `/clan.html?id=${clanId}`;
+        }
+        
+        // Filter clans
+        function filterClans(filter) {
+            alert(`Filtering by: ${filter}`);
+        }
+        
+        // Search clans
+        function searchClans(query) {
+            alert(`Searching for: ${query}`);
+        }
+        
+        // Filter by game
+        function filterByGame(game) {
+            alert(`Filtering by game: ${game}`);
+        }
+        
+        // Filter by region
+        function filterByRegion(region) {
+            alert(`Filtering by region: ${region}`);
+        }
+        
+        // Sort clans
+        function sortClans(sort) {
+            alert(`Sorting by: ${sort}`);
+        }
+    </script>
+</body>
+</html>

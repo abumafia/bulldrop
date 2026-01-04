@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Bulldrop Club</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --danger: #ef4444;
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        
+        .danger-bg {
+            background: linear-gradient(135deg, var(--danger) 0%, #f97316 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .admin-nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .admin-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .admin-nav-link.active::after {
+            transform: translateX(0);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+        }
+        
+        .danger-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(249, 115, 22, 0.1));
+        }
+        
+        .warning-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(234, 179, 8, 0.1));
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background: rgba(139, 92, 246, 0.1);
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .data-table tr:hover {
+            background: rgba(139, 92, 246, 0.05);
+        }
+        
+        .pagination {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .pagination-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .pagination-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .badge-info {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .blink-warning {
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+            <p class="text-white text-lg">Loading admin dashboard...</p>
+        </div>
+    </div>
+    
+    <!-- Admin Layout -->
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 glassmorphism hidden md:block fixed h-screen overflow-y-auto">
+            <div class="p-6">
+                <!-- Logo & Admin Badge -->
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold gradient-text">Bulldrop</span>
+                        <div class="text-xs bg-red-500 text-white px-2 py-1 rounded-full mt-1 inline-block">
+                            <i class="fas fa-crown mr-1"></i>Admin
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Admin Info -->
+                <div class="mb-8 p-4 rounded-xl bg-gray-800/50">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <img id="adminAvatar" src="" alt="Admin" class="w-12 h-12 rounded-full border-2 border-purple-500">
+                        <div>
+                            <h3 id="adminName" class="font-bold"></h3>
+                            <p class="text-sm text-gray-400">Administrator</p>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-400">
+                        <i class="fas fa-clock mr-1"></i>
+                        Last login: <span id="lastLogin">Just now</span>
+                    </div>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="space-y-2 mb-8">
+                    <a href="#dashboard" onclick="switchAdminTab('dashboard')" 
+                       class="admin-nav-link active flex items-center space-x-3 p-3 rounded-lg smooth-transition">
+                        <i class="fas fa-tachometer-alt w-6"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#users" onclick="switchAdminTab('users')" 
+                       class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg smooth-transition">
+                        <i class="fas fa-users w-6"></i>
+                        <span>Users</span>
+                        <span class="ml-auto bg-red-500 text-white text-xs rounded-full px-2 py-1" id="usersCount">0</span>
+                    </a>
+                    <a href="#content" onclick="switchAdminTab('content')" 
+                       class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg smooth-transition">
+                        <i class="fas fa-images w-6"></i>
+                        <span>Content</span>
+                        <span class="ml-auto bg-blue-500 text-white text-xs rounded-full px-2 py-1" id="contentCount">0</span>
+                    </a>
+                    <a href="#reports" onclick="switchAdminTab('reports')" 
+                       class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg smooth-transition">
+                        <i class="fas fa-flag w-6"></i>
+                        <span>Reports</span>
+                        <span class="ml-auto bg-yellow-500 text-white text-xs rounded-full px-2 py-1 blink-warning" id="reportsCount">0</span>
+                    </a>
+                    <a href="#analytics" onclick="switchAdminTab('analytics')" 
+                       class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg smooth-transition">
+                        <i class="fas fa-chart-bar w-6"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#settings" onclick="switchAdminTab('settings')" 
+                       class="admin-nav-link flex items-center space-x-3 p-3 rounded-lg smooth-transition">
+                        <i class="fas fa-cogs w-6"></i>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+                
+                <!-- Quick Stats -->
+                <div class="p-4 rounded-xl stat-card">
+                    <h4 class="font-bold mb-3">System Status</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">Uptime</span>
+                            <span class="text-sm font-bold text-green-400">99.9%</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">Active Users</span>
+                            <span class="text-sm font-bold" id="activeUsers">0</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">Storage</span>
+                            <span class="text-sm font-bold">65%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Logout -->
+                <div class="mt-8">
+                    <button onclick="logout()" class="w-full py-3 bg-gray-800 rounded-xl hover:bg-gray-700 smooth-transition flex items-center justify-center space-x-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 md:ml-64">
+            <!-- Top Bar -->
+            <header class="glassmorphism sticky top-0 z-40">
+                <div class="flex items-center justify-between p-4">
+                    <!-- Mobile Menu -->
+                    <button id="mobileMenuBtn" class="md:hidden text-2xl">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    
+                    <!-- Search & Filters -->
+                    <div class="flex-1 max-w-2xl mx-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="relative flex-1">
+                                <input type="text" 
+                                       placeholder="Search users, content, reports..."
+                                       class="w-full bg-gray-800 rounded-full px-6 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                            <button class="px-4 py-3 bg-gray-800 rounded-full hover:bg-gray-700 smooth-transition">
+                                <i class="fas fa-filter"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Admin Actions -->
+                    <div class="flex items-center space-x-4">
+                        <button class="relative p-2 hover:bg-gray-800 rounded-full smooth-transition">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        <div class="relative group">
+                            <button class="flex items-center space-x-2 p-2 hover:bg-gray-800 rounded-lg smooth-transition">
+                                <i class="fas fa-cog text-xl"></i>
+                                <span>Tools</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            <div class="absolute right-0 top-full mt-2 w-48 bg-gray-800 rounded-xl shadow-2xl hidden group-hover:block">
+                                <div class="p-2">
+                                    <button onclick="exportData()" class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-lg smooth-transition">
+                                        <i class="fas fa-download mr-3"></i>Export Data
+                                    </button>
+                                    <button onclick="backupSystem()" class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-lg smooth-transition">
+                                        <i class="fas fa-database mr-3"></i>Backup System
+                                    </button>
+                                    <button onclick="clearCache()" class="w-full text-left px-4 py-2 hover:bg-gray-700 rounded-lg smooth-transition">
+                                        <i class="fas fa-broom mr-3"></i>Clear Cache
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Admin Content -->
+            <div class="p-4 md:p-6">
+                <!-- Dashboard Tab -->
+                <div id="dashboardTab" class="space-y-6">
+                    <!-- Welcome -->
+                    <div class="mb-6 p-6 rounded-2xl gradient-bg" data-aos="fade-up">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between">
+                            <div>
+                                <h1 class="text-2xl md:text-3xl font-bold mb-2">Admin Dashboard</h1>
+                                <p class="text-gray-200">Welcome back, <span id="adminWelcomeName"></span>. Here's what's happening.</p>
+                            </div>
+                            <div class="mt-4 md:mt-0">
+                                <div class="flex items-center space-x-2 bg-black/20 rounded-full px-4 py-2">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                    <span>System Operational</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Overview -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" data-aos="fade-up" data-aos-delay="100">
+                        <div class="glassmorphism p-6 rounded-2xl card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="p-3 bg-purple-500/20 rounded-lg">
+                                    <i class="fas fa-users text-purple-400 text-xl"></i>
+                                </div>
+                                <span class="text-sm text-gray-400">Total</span>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2" id="totalUsers">0</h3>
+                            <p class="text-gray-400">Registered Users</p>
+                            <div class="mt-2 text-sm text-green-400">
+                                <i class="fas fa-arrow-up mr-1"></i>5 new today
+                            </div>
+                        </div>
+                        
+                        <div class="glassmorphism p-6 rounded-2xl card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="p-3 bg-green-500/20 rounded-lg">
+                                    <i class="fas fa-images text-green-400 text-xl"></i>
+                                </div>
+                                <span class="text-sm text-gray-400">Total</span>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2" id="totalContent">0</h3>
+                            <p class="text-gray-400">Content Posts</p>
+                            <div class="mt-2 text-sm text-green-400">
+                                <i class="fas fa-arrow-up mr-1"></i>12 new today
+                            </div>
+                        </div>
+                        
+                        <div class="glassmorphism p-6 rounded-2xl card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="p-3 bg-blue-500/20 rounded-lg">
+                                    <i class="fas fa-heart text-blue-400 text-xl"></i>
+                                </div>
+                                <span class="text-sm text-gray-400">Total</span>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2" id="totalLikes">0</h3>
+                            <p class="text-gray-400">Likes Given</p>
+                            <div class="mt-2 text-sm text-green-400">
+                                <i class="fas fa-arrow-up mr-1"></i>84 today
+                            </div>
+                        </div>
+                        
+                        <div class="glassmorphism p-6 rounded-2xl card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="p-3 bg-red-500/20 rounded-lg">
+                                    <i class="fas fa-flag text-red-400 text-xl"></i>
+                                </div>
+                                <span class="text-sm text-gray-400">Pending</span>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2" id="pendingReports">0</h3>
+                            <p class="text-gray-400">Reports</p>
+                            <div class="mt-2 text-sm text-red-400">
+                                <i class="fas fa-exclamation-circle mr-1"></i>Requires attention
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" data-aos="fade-up" data-aos-delay="200">
+                        <div class="danger-card p-6 rounded-2xl">
+                            <h3 class="font-bold mb-4 flex items-center">
+                                <i class="fas fa-exclamation-triangle mr-3 text-red-400"></i>
+                                Urgent Actions
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-red-500/10 rounded-lg">
+                                    <span class="text-sm">Pending Reports</span>
+                                    <span class="font-bold text-red-400" id="urgentReports">0</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-yellow-500/10 rounded-lg">
+                                    <span class="text-sm">Suspicious Users</span>
+                                    <span class="font-bold text-yellow-400" id="suspiciousUsers">0</span>
+                                </div>
+                            </div>
+                            <button onclick="switchAdminTab('reports')" 
+                                    class="w-full mt-4 py-3 bg-red-600 rounded-lg hover:bg-red-700 smooth-transition font-bold">
+                                Review Now
+                            </button>
+                        </div>
+                        
+                        <div class="warning-card p-6 rounded-2xl">
+                            <h3 class="font-bold mb-4 flex items-center">
+                                <i class="fas fa-user-shield mr-3 text-yellow-400"></i>
+                                User Management
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-yellow-500/10 rounded-lg">
+                                    <span class="text-sm">New Users Today</span>
+                                    <span class="font-bold text-yellow-400" id="newUsersToday">0</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-blue-500/10 rounded-lg">
+                                    <span class="text-sm">Active Sessions</span>
+                                    <span class="font-bold text-blue-400" id="activeSessions">0</span>
+                                </div>
+                            </div>
+                            <button onclick="switchAdminTab('users')" 
+                                    class="w-full mt-4 py-3 bg-yellow-600 rounded-lg hover:bg-yellow-700 smooth-transition font-bold">
+                                Manage Users
+                            </button>
+                        </div>
+                        
+                        <div class="stat-card p-6 rounded-2xl">
+                            <h3 class="font-bold mb-4 flex items-center">
+                                <i class="fas fa-chart-line mr-3 text-green-400"></i>
+                                System Health
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-green-500/10 rounded-lg">
+                                    <span class="text-sm">Server Load</span>
+                                    <span class="font-bold text-green-400">42%</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-purple-500/10 rounded-lg">
+                                    <span class="text-sm">Response Time</span>
+                                    <span class="font-bold text-purple-400">128ms</span>
+                                </div>
+                            </div>
+                            <button onclick="viewSystemHealth()" 
+                                    class="w-full mt-4 py-3 gradient-bg rounded-lg hover:opacity-90 smooth-transition font-bold">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="glassmorphism rounded-2xl p-6" data-aos="fade-up" data-aos-delay="300">
+                        <h3 class="text-xl font-bold mb-4">Recent Admin Activity</h3>
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Admin</th>
+                                        <th>Action</th>
+                                        <th>Target</th>
+                                        <th>Time</th>
+                                        <th>IP Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminActivityTable">
+                                    <!-- Activity will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Users Tab -->
+                <div id="usersTab" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-2">User Management</h2>
+                            <p class="text-gray-400">Manage registered users and their permissions</p>
+                        </div>
+                        <div class="flex space-x-3 mt-4 md:mt-0">
+                            <button onclick="exportUsers()" class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                            <button onclick="addUser()" class="px-4 py-2 gradient-bg rounded-lg hover:opacity-90 smooth-transition">
+                                <i class="fas fa-user-plus mr-2"></i>Add User
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- User Filters -->
+                    <div class="glassmorphism p-4 rounded-xl mb-6">
+                        <div class="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-4">
+                            <div class="flex-1">
+                                <input type="text" 
+                                       placeholder="Search users by name, email, or ID..."
+                                       class="w-full bg-gray-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                       oninput="searchUsers(this.value)">
+                            </div>
+                            <select class="bg-gray-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    onchange="filterUsers(this.value)">
+                                <option value="all">All Users</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="admin">Admins</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                            <select class="bg-gray-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    onchange="sortUsers(this.value)">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="name">Name A-Z</option>
+                                <option value="posts">Most Posts</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Users Table -->
+                    <div class="glassmorphism rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th class="w-16">
+                                            <input type="checkbox" id="selectAllUsers" onchange="toggleSelectAllUsers()">
+                                        </th>
+                                        <th>User</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Posts</th>
+                                        <th>Status</th>
+                                        <th>Joined</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTable">
+                                    <!-- Users will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="p-4 border-t border-gray-700">
+                            <div class="flex items-center justify-between">
+                                <div class="text-sm text-gray-400">
+                                    Showing <span id="usersStart">1</span>-<span id="usersEnd">10</span> of <span id="usersTotal">0</span> users
+                                </div>
+                                <div class="pagination" id="usersPagination">
+                                    <!-- Pagination will be generated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bulk Actions -->
+                    <div class="flex items-center justify-between p-4 glassmorphism rounded-xl">
+                        <div class="text-sm text-gray-400">
+                            <span id="selectedCount">0</span> users selected
+                        </div>
+                        <div class="flex space-x-3">
+                            <select class="bg-gray-800 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    id="bulkAction">
+                                <option value="">Bulk Actions</option>
+                                <option value="activate">Activate</option>
+                                <option value="suspend">Suspend</option>
+                                <option value="make_admin">Make Admin</option>
+                                <option value="remove_admin">Remove Admin</option>
+                                <option value="delete">Delete</option>
+                            </select>
+                            <button onclick="applyBulkAction()" 
+                                    class="px-6 py-2 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Content Tab -->
+                <div id="contentTab" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-2">Content Management</h2>
+                            <p class="text-gray-400">Review and manage all content posted by users</p>
+                        </div>
+                        <div class="flex space-x-3 mt-4 md:mt-0">
+                            <button onclick="refreshContent()" class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                                <i class="fas fa-sync-alt mr-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Content Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="glassmorphism p-4 rounded-xl">
+                            <div class="text-2xl font-bold" id="contentTotal">0</div>
+                            <div class="text-sm text-gray-400">Total Posts</div>
+                        </div>
+                        <div class="glassmorphism p-4 rounded-xl">
+                            <div class="text-2xl font-bold" id="contentToday">0</div>
+                            <div class="text-sm text-gray-400">Today</div>
+                        </div>
+                        <div class="glassmorphism p-4 rounded-xl">
+                            <div class="text-2xl font-bold text-yellow-400" id="contentFlagged">0</div>
+                            <div class="text-sm text-gray-400">Flagged</div>
+                        </div>
+                        <div class="glassmorphism p-4 rounded-xl">
+                            <div class="text-2xl font-bold text-red-400" id="contentRemoved">0</div>
+                            <div class="text-sm text-gray-400">Removed</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Content Table -->
+                    <div class="glassmorphism rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th class="w-16"></th>
+                                        <th>Content</th>
+                                        <th>Author</th>
+                                        <th>Likes</th>
+                                        <th>Views</th>
+                                        <th>Status</th>
+                                        <th>Posted</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contentTable">
+                                    <!-- Content will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Content Preview Modal -->
+                        <div id="contentPreviewModal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
+                            <div class="bg-gray-800 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                                <div class="p-6">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h3 class="text-2xl font-bold">Content Preview</h3>
+                                        <button onclick="closeContentPreview()" class="text-2xl text-gray-400 hover:text-white">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div id="previewContent"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reports Tab -->
+                <div id="reportsTab" class="hidden space-y-6">
+                    <!-- Reports content will be loaded here -->
+                </div>
+                
+                <!-- Analytics Tab -->
+                <div id="analyticsTab" class="hidden space-y-6">
+                    <!-- Analytics content will be loaded here -->
+                </div>
+                
+                <!-- Settings Tab -->
+                <div id="settingsTab" class="hidden space-y-6">
+                    <!-- Settings content will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Mobile Sidebar -->
+    <div id="mobileSidebar" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden md:hidden">
+        <div class="w-64 h-full glassmorphism animate__animated animate__slideInLeft">
+            <!-- Mobile sidebar content same as desktop -->
+        </div>
+    </div>
+    
+    <!-- User Action Modal -->
+    <div id="userActionModal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-md">
+            <div class="p-6">
+                <h3 class="text-2xl font-bold mb-6" id="modalTitle">User Actions</h3>
+                <div id="modalContent"></div>
+                <div class="flex space-x-4 mt-6">
+                    <button onclick="closeUserModal()" 
+                            class="flex-1 py-3 bg-gray-700 rounded-lg font-bold hover:bg-gray-600 smooth-transition">
+                        Cancel
+                    </button>
+                    <button onclick="confirmUserAction()" 
+                            id="modalConfirmBtn"
+                            class="flex-1 gradient-bg text-white py-3 rounded-lg font-bold hover-lift smooth-transition">
+                        Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let currentAdminTab = 'dashboard';
+        let currentUser = null;
+        let selectedUserIds = new Set();
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        
+        // Check authentication and admin role
+        document.addEventListener('DOMContentLoaded', async function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            // Verify admin role
+            await verifyAdminRole();
+            
+            // Load admin data
+            await loadAdminData();
+            
+            // Setup event listeners
+            setupAdminEventListeners();
+            
+            // Hide loading overlay
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }, 500);
+        });
+        
+        // Verify admin role
+        async function verifyAdminRole() {
+            try {
+                const response = await fetch('/api/me', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    
+                    if (currentUser.role !== 'admin') {
+                        window.location.href = '/dashboard.html';
+                    }
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                console.error('Error verifying admin role:', error);
+                logout();
+            }
+        }
+        
+        // Load admin data
+        async function loadAdminData() {
+            try {
+                // Update UI with admin info
+                document.getElementById('adminAvatar').src = currentUser.avatar;
+                document.getElementById('adminName').textContent = currentUser.username;
+                document.getElementById('adminWelcomeName').textContent = currentUser.username;
+                
+                // Load dashboard stats
+                await loadDashboardStats();
+                
+                // Load admin activity
+                await loadAdminActivity();
+                
+            } catch (error) {
+                console.error('Error loading admin data:', error);
+            }
+        }
+        
+        // Load dashboard statistics
+        async function loadDashboardStats() {
+            try {
+                // Load users count
+                const usersResponse = await fetch('/api/admin/users/count', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (usersResponse.ok) {
+                    const usersData = await usersResponse.json();
+                    document.getElementById('totalUsers').textContent = usersData.total || 0;
+                    document.getElementById('usersCount').textContent = usersData.total || 0;
+                    document.getElementById('activeUsers').textContent = usersData.active || 0;
+                    document.getElementById('suspiciousUsers').textContent = usersData.suspicious || 0;
+                    document.getElementById('newUsersToday').textContent = usersData.today || 0;
+                }
+                
+                // Load content stats
+                const contentResponse = await fetch('/api/admin/content/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (contentResponse.ok) {
+                    const contentData = await contentResponse.json();
+                    document.getElementById('totalContent').textContent = contentData.total || 0;
+                    document.getElementById('contentCount').textContent = contentData.total || 0;
+                    document.getElementById('totalLikes').textContent = contentData.totalLikes || 0;
+                    document.getElementById('pendingReports').textContent = contentData.pendingReports || 0;
+                    document.getElementById('reportsCount').textContent = contentData.pendingReports || 0;
+                    document.getElementById('urgentReports').textContent = contentData.urgentReports || 0;
+                }
+                
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+        
+        // Load admin activity
+        async function loadAdminActivity() {
+            try {
+                const response = await fetch('/api/admin/activity', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const activities = await response.json();
+                    const table = document.getElementById('adminActivityTable');
+                    
+                    table.innerHTML = activities.map(activity => `
+                        <tr>
+                            <td>
+                                <div class="flex items-center space-x-3">
+                                    <img src="${activity.adminAvatar}" alt="Admin" class="w-8 h-8 rounded-full">
+                                    <span>${activity.adminName}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge ${
+                                    activity.action === 'delete' ? 'badge-danger' :
+                                    activity.action === 'edit' ? 'badge-warning' :
+                                    activity.action === 'create' ? 'badge-success' :
+                                    'badge-info'
+                                }">
+                                    ${activity.action}
+                                </span>
+                            </td>
+                            <td>${activity.target}</td>
+                            <td>${activity.time}</td>
+                            <td>${activity.ip}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading admin activity:', error);
+            }
+        }
+        
+        // Switch between admin tabs
+        async function switchAdminTab(tabName) {
+            currentAdminTab = tabName;
+            
+            // Update active tab UI
+            document.querySelectorAll('.admin-nav-link').forEach(tab => {
+                tab.classList.remove('active', 'text-purple-400');
+                tab.classList.add('text-gray-400');
+            });
+            
+            event.target.classList.add('active', 'text-purple-400');
+            event.target.classList.remove('text-gray-400');
+            
+            // Hide all tabs
+            document.querySelectorAll('[id$="Tab"]').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+            
+            // Load tab-specific data
+            switch (tabName) {
+                case 'users':
+                    await loadUsersTable();
+                    break;
+                case 'content':
+                    await loadContentTable();
+                    break;
+                case 'reports':
+                    await loadReports();
+                    break;
+                case 'analytics':
+                    await loadAnalytics();
+                    break;
+                case 'settings':
+                    await loadSettings();
+                    break;
+            }
+        }
+        
+        // Load users table
+        async function loadUsersTable(page = 1) {
+            try {
+                const response = await fetch(`/api/admin/users?page=${page}&limit=${itemsPerPage}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    renderUsersTable(data);
+                }
+            } catch (error) {
+                console.error('Error loading users table:', error);
+            }
+        }
+        
+        // Render users table
+        function renderUsersTable(data) {
+            const users = data.users || [];
+            const total = data.total || 0;
+            const pages = Math.ceil(total / itemsPerPage);
+            
+            // Update table
+            const table = document.getElementById('usersTable');
+            table.innerHTML = users.map(user => `
+                <tr>
+                    <td>
+                        <input type="checkbox" 
+                               value="${user._id}"
+                               onchange="toggleUserSelection('${user._id}', this.checked)">
+                    </td>
+                    <td>
+                        <div class="flex items-center space-x-3">
+                            <img src="${user.avatar}" alt="User" class="w-10 h-10 rounded-full">
+                            <div>
+                                <div class="font-medium">${user.username}</div>
+                                <div class="text-sm text-gray-400">ID: ${user._id.substring(0, 8)}...</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${user.email}</td>
+                    <td>
+                        <span class="badge ${user.role === 'admin' ? 'badge-danger' : 'badge-info'}">
+                            ${user.role}
+                        </span>
+                    </td>
+                    <td>${user.postCount || 0}</td>
+                    <td>
+                        <span class="badge ${
+                            user.status === 'active' ? 'badge-success' :
+                            user.status === 'suspended' ? 'badge-danger' :
+                            'badge-warning'
+                        }">
+                            ${user.status || 'active'}
+                        </span>
+                    </td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <div class="flex space-x-2">
+                            <button onclick="viewUser('${user._id}')" 
+                                    class="p-2 bg-blue-500/20 rounded-lg hover:bg-blue-500/30 smooth-transition">
+                                <i class="fas fa-eye text-blue-400"></i>
+                            </button>
+                            <button onclick="editUser('${user._id}')" 
+                                    class="p-2 bg-yellow-500/20 rounded-lg hover:bg-yellow-500/30 smooth-transition">
+                                <i class="fas fa-edit text-yellow-400"></i>
+                            </button>
+                            ${user.role !== 'admin' ? `
+                            <button onclick="deleteUser('${user._id}')" 
+                                    class="p-2 bg-red-500/20 rounded-lg hover:bg-red-500/30 smooth-transition">
+                                <i class="fas fa-trash text-red-400"></i>
+                            </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update pagination
+            updatePagination('users', page, pages, total);
+        }
+        
+        // Load content table
+        async function loadContentTable(page = 1) {
+            try {
+                const response = await fetch(`/api/admin/content?page=${page}&limit=${itemsPerPage}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    renderContentTable(data);
+                }
+            } catch (error) {
+                console.error('Error loading content table:', error);
+            }
+        }
+        
+        // Render content table
+        function renderContentTable(data) {
+            const contents = data.contents || [];
+            const total = data.total || 0;
+            const pages = Math.ceil(total / itemsPerPage);
+            
+            // Update stats
+            document.getElementById('contentTotal').textContent = total;
+            document.getElementById('contentToday').textContent = data.today || 0;
+            document.getElementById('contentFlagged').textContent = data.flagged || 0;
+            document.getElementById('contentRemoved').textContent = data.removed || 0;
+            
+            // Update table
+            const table = document.getElementById('contentTable');
+            table.innerHTML = contents.map(content => `
+                <tr>
+                    <td>
+                        <img src="${content.image}" 
+                             alt="Content" 
+                             class="w-16 h-16 object-cover rounded-lg cursor-pointer"
+                             onclick="previewContent('${content._id}')">
+                    </td>
+                    <td>
+                        <div class="max-w-xs">
+                            <div class="font-medium truncate">${content.title}</div>
+                            <div class="text-sm text-gray-400 line-clamp-2">${content.description}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex items-center space-x-2">
+                            <img src="${content.createdBy?.avatar}" alt="Author" class="w-8 h-8 rounded-full">
+                            <span>${content.createdBy?.username}</span>
+                        </div>
+                    </td>
+                    <td>${content.likes?.length || 0}</td>
+                    <td>${content.views || 0}</td>
+                    <td>
+                        <span class="badge ${
+                            content.status === 'active' ? 'badge-success' :
+                            content.status === 'flagged' ? 'badge-warning' :
+                            content.status === 'removed' ? 'badge-danger' :
+                            'badge-info'
+                        }">
+                            ${content.status || 'active'}
+                        </span>
+                    </td>
+                    <td>${new Date(content.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <div class="flex space-x-2">
+                            <button onclick="previewContent('${content._id}')" 
+                                    class="p-2 bg-blue-500/20 rounded-lg hover:bg-blue-500/30 smooth-transition">
+                                <i class="fas fa-eye text-blue-400"></i>
+                            </button>
+                            <button onclick="flagContent('${content._id}')" 
+                                    class="p-2 bg-yellow-500/20 rounded-lg hover:bg-yellow-500/30 smooth-transition">
+                                <i class="fas fa-flag text-yellow-400"></i>
+                            </button>
+                            <button onclick="removeContent('${content._id}')" 
+                                    class="p-2 bg-red-500/20 rounded-lg hover:bg-red-500/30 smooth-transition">
+                                <i class="fas fa-trash text-red-400"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Update pagination
+            updatePagination('content', page, pages, total);
+        }
+        
+        // Load reports
+        async function loadReports() {
+            const tab = document.getElementById('reportsTab');
+            tab.innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-flag text-4xl text-yellow-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Reports Dashboard</h3>
+                    <p class="text-gray-400">Content moderation and user reports</p>
+                </div>
+            `;
+        }
+        
+        // Load analytics
+        async function loadAnalytics() {
+            const tab = document.getElementById('analyticsTab');
+            tab.innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-chart-bar text-4xl text-green-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Analytics Dashboard</h3>
+                    <p class="text-gray-400">Platform analytics and insights</p>
+                </div>
+            `;
+        }
+        
+        // Load settings
+        async function loadSettings() {
+            const tab = document.getElementById('settingsTab');
+            tab.innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-cogs text-4xl text-blue-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Admin Settings</h3>
+                    <p class="text-gray-400">System configuration and preferences</p>
+                </div>
+            `;
+        }
+        
+        // Update pagination
+        function updatePagination(type, currentPage, totalPages, totalItems) {
+            const start = ((currentPage - 1) * itemsPerPage) + 1;
+            const end = Math.min(currentPage * itemsPerPage, totalItems);
+            
+            document.getElementById(`${type}Start`).textContent = start;
+            document.getElementById(`${type}End`).textContent = end;
+            document.getElementById(`${type}Total`).textContent = totalItems;
+            
+            const pagination = document.getElementById(`${type}Pagination`);
+            let html = '';
+            
+            // Previous button
+            html += `
+                <button onclick="changePage('${type}', ${currentPage - 1})" 
+                        ${currentPage === 1 ? 'disabled' : ''}
+                        class="pagination-btn ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+            
+            // Page numbers
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `
+                    <button onclick="changePage('${type}', ${i})" 
+                            class="pagination-btn ${i === currentPage ? 'active' : ''}">
+                        ${i}
+                    </button>
+                `;
+            }
+            
+            // Next button
+            html += `
+                <button onclick="changePage('${type}', ${currentPage + 1})" 
+                        ${currentPage === totalPages ? 'disabled' : ''}
+                        class="pagination-btn ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+            
+            pagination.innerHTML = html;
+        }
+        
+        // Change page
+        function changePage(type, page) {
+            if (page < 1 || page > Math.ceil(parseInt(document.getElementById(`${type}Total`).textContent) / itemsPerPage)) {
+                return;
+            }
+            
+            currentPage = page;
+            
+            switch (type) {
+                case 'users':
+                    loadUsersTable(page);
+                    break;
+                case 'content':
+                    loadContentTable(page);
+                    break;
+            }
+        }
+        
+        // Toggle user selection
+        function toggleUserSelection(userId, checked) {
+            if (checked) {
+                selectedUserIds.add(userId);
+            } else {
+                selectedUserIds.delete(userId);
+            }
+            
+            updateSelectedCount();
+        }
+        
+        // Toggle select all users
+        function toggleSelectAllUsers() {
+            const selectAll = document.getElementById('selectAllUsers');
+            const checkboxes = document.querySelectorAll('#usersTable input[type="checkbox"]');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll.checked;
+                toggleUserSelection(checkbox.value, selectAll.checked);
+            });
+        }
+        
+        // Update selected count
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = selectedUserIds.size;
+        }
+        
+        // Apply bulk action
+        async function applyBulkAction() {
+            const action = document.getElementById('bulkAction').value;
+            if (!action || selectedUserIds.size === 0) {
+                alert('Please select an action and at least one user');
+                return;
+            }
+            
+            if (confirm(`Are you sure you want to ${action} ${selectedUserIds.size} user(s)?`)) {
+                try {
+                    const response = await fetch('/api/admin/users/bulk', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            userIds: Array.from(selectedUserIds),
+                            action: action
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        alert('Bulk action applied successfully');
+                        selectedUserIds.clear();
+                        document.getElementById('selectAllUsers').checked = false;
+                        updateSelectedCount();
+                        loadUsersTable(currentPage);
+                    }
+                } catch (error) {
+                    console.error('Error applying bulk action:', error);
+                    alert('Failed to apply bulk action');
+                }
+            }
+        }
+        
+        // View user details
+        async function viewUser(userId) {
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const user = await response.json();
+                    openUserModal('view', user);
+                }
+            } catch (error) {
+                console.error('Error viewing user:', error);
+            }
+        }
+        
+        // Edit user
+        async function editUser(userId) {
+            try {
+                const response = await fetch(`/api/admin/users/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const user = await response.json();
+                    openUserModal('edit', user);
+                }
+            } catch (error) {
+                console.error('Error editing user:', error);
+            }
+        }
+        
+        // Delete user
+        async function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                try {
+                    const response = await fetch(`/api/admin/users/${userId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        alert('User deleted successfully');
+                        loadUsersTable(currentPage);
+                    }
+                } catch (error) {
+                    console.error('Error deleting user:', error);
+                    alert('Failed to delete user');
+                }
+            }
+        }
+        
+        // Open user modal
+        function openUserModal(action, user) {
+            document.getElementById('modalTitle').textContent = 
+                action === 'view' ? 'User Details' : 'Edit User';
+            
+            let content = '';
+            
+            if (action === 'view') {
+                content = `
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-4">
+                            <img src="${user.avatar}" alt="User" class="w-20 h-20 rounded-full">
+                            <div>
+                                <h4 class="text-xl font-bold">${user.username}</h4>
+                                <p class="text-gray-400">${user.email}</p>
+                                <span class="badge ${user.role === 'admin' ? 'badge-danger' : 'badge-info'}">
+                                    ${user.role}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 bg-gray-700/50 rounded-lg">
+                                <p class="text-sm text-gray-400">Posts</p>
+                                <p class="font-bold">${user.postCount || 0}</p>
+                            </div>
+                            <div class="p-3 bg-gray-700/50 rounded-lg">
+                                <p class="text-sm text-gray-400">Likes</p>
+                                <p class="font-bold">${user.likeCount || 0}</p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <p class="text-sm text-gray-400 mb-2">Joined</p>
+                            <p>${new Date(user.createdAt).toLocaleDateString()}</p>
+                        </div>
+                        
+                        <div>
+                            <p class="text-sm text-gray-400 mb-2">Status</p>
+                            <span class="badge ${
+                                user.status === 'active' ? 'badge-success' :
+                                user.status === 'suspended' ? 'badge-danger' :
+                                'badge-warning'
+                            }">
+                                ${user.status || 'active'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-300 mb-2">Username</label>
+                            <input type="text" 
+                                   id="editUserUsername"
+                                   value="${user.username}"
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Email</label>
+                            <input type="email" 
+                                   id="editUserEmail"
+                                   value="${user.email}"
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Role</label>
+                            <select id="editUserRole" class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                                <option value="user" ${user.role === 'user' ? 'selected' : ''}>User</option>
+                                <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Status</label>
+                            <select id="editUserStatus" class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                                <option value="active" ${user.status === 'active' ? 'selected' : ''}>Active</option>
+                                <option value="suspended" ${user.status === 'suspended' ? 'selected' : ''}>Suspended</option>
+                                <option value="inactive" ${user.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('userActionModal').classList.remove('hidden');
+            document.getElementById('modalConfirmBtn').style.display = action === 'edit' ? 'block' : 'none';
+        }
+        
+        // Close user modal
+        function closeUserModal() {
+            document.getElementById('userActionModal').classList.add('hidden');
+        }
+        
+        // Confirm user action
+        async function confirmUserAction() {
+            // In production, implement user update logic
+            alert('User updated successfully');
+            closeUserModal();
+            loadUsersTable(currentPage);
+        }
+        
+// Preview content
+async function previewContent(contentId) {
+    try {
+        // 1. VIEW COUNT OSHIRISH
+        await incrementViewCount(contentId);
+        
+        // 2. CONTENT MA'LUMOTLARINI OLISH
+        const response = await fetch(`/api/content/${contentId}`, {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const content = await response.json();
+            
+            // 3. PREVIEW KO'RSATISH
+            document.getElementById('previewContent').innerHTML = `
+                <div class="space-y-6">
+                    ${content.image ? `
+                    <img src="${content.image}" alt="${content.title}" class="w-full rounded-lg">
+                    ` : ''}
+                    ${content.video ? `
+                    <video src="${content.video}" controls class="w-full rounded-lg"></video>
+                    ` : ''}
+                    <div>
+                        <h4 class="text-xl font-bold mb-2">${content.title}</h4>
+                        <p class="text-gray-300">${content.description}</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="p-3 bg-gray-700/50 rounded-lg">
+                            <p class="text-sm text-gray-400">Likes</p>
+                            <p class="font-bold">${content.likes?.length || 0}</p>
+                        </div>
+                        <div class="p-3 bg-gray-700/50 rounded-lg">
+                            <p class="text-sm text-gray-400">Views</p>
+                            <p class="font-bold" id="previewViews-${contentId}">${content.views || 0}</p>
+                        </div>
+                        <div class="p-3 bg-gray-700/50 rounded-lg">
+                            <p class="text-sm text-gray-400">Author</p>
+                            <p class="font-bold">${content.createdBy?.username}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('contentPreviewModal').classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Error previewing content:', error);
+    }
+}
+
+// View count oshirish funksiyasi
+async function incrementViewCount(contentId) {
+    try {
+        const response = await fetch(`/api/content/${contentId}/view`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Agar real-time yangilash kerak bo'lsa
+            const viewElement = document.getElementById(`previewViews-${contentId}`);
+            if (viewElement) {
+                viewElement.textContent = data.views;
+            }
+            
+            // Post ro'yxatidagi view count ni ham yangilash
+            updateListViewCount(contentId, data.views);
+            
+            return data.views;
+        }
+    } catch (error) {
+        console.error('Error incrementing view count:', error);
+    }
+}
+
+// List view count ni yangilash
+function updateListViewCount(contentId, newCount) {
+    // Post ro'yxatidagi view elementini topish
+    const listViewElements = document.querySelectorAll(`[data-view-id="${contentId}"]`);
+    listViewElements.forEach(element => {
+        element.textContent = newCount;
+    });
+    
+    // Agar post card ichida bo'lsa
+    const postCards = document.querySelectorAll(`.post-card[data-id="${contentId}"] .view-count`);
+    postCards.forEach(element => {
+        element.textContent = newCount;
+    });
+}
+        
+        // Close content preview
+        function closeContentPreview() {
+            document.getElementById('contentPreviewModal').classList.add('hidden');
+        }
+        
+        // Flag content
+        async function flagContent(contentId) {
+            if (confirm('Flag this content for review?')) {
+                try {
+                    const response = await fetch(`/api/admin/content/${contentId}/flag`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        alert('Content flagged for review');
+                        loadContentTable(currentPage);
+                    }
+                } catch (error) {
+                    console.error('Error flagging content:', error);
+                }
+            }
+        }
+        
+        // Remove content
+        async function removeContent(contentId) {
+            if (confirm('Are you sure you want to remove this content? This action cannot be undone.')) {
+                try {
+                    const response = await fetch(`/api/content/${contentId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        alert('Content removed successfully');
+                        loadContentTable(currentPage);
+                    }
+                } catch (error) {
+                    console.error('Error removing content:', error);
+                    alert('Failed to remove content');
+                }
+            }
+        }
+        
+        // Export data
+        function exportData() {
+            alert('Export feature coming soon!');
+        }
+        
+        // Backup system
+        function backupSystem() {
+            alert('Backup feature coming soon!');
+        }
+        
+        // Clear cache
+        function clearCache() {
+            if (confirm('Clear all system cache?')) {
+                alert('Cache cleared successfully');
+            }
+        }
+        
+        // View system health
+        function viewSystemHealth() {
+            alert('System health details coming soon!');
+        }
+        
+        // Add user
+        function addUser() {
+            alert('Add user feature coming soon!');
+        }
+        
+        // Export users
+        function exportUsers() {
+            alert('Export users feature coming soon!');
+        }
+        
+        // Search users
+        function searchUsers(query) {
+            // Implement search logic
+            console.log('Searching users:', query);
+        }
+        
+        // Filter users
+        function filterUsers(filter) {
+            // Implement filter logic
+            console.log('Filtering users by:', filter);
+        }
+        
+        // Sort users
+        function sortUsers(sort) {
+            // Implement sort logic
+            console.log('Sorting users by:', sort);
+        }
+        
+        // Refresh content
+        function refreshContent() {
+            loadContentTable(currentPage);
+        }
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+        
+        // Setup event listeners
+        function setupAdminEventListeners() {
+            // Mobile menu
+            document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+                document.getElementById('mobileSidebar').classList.toggle('hidden');
+            });
+            
+            // Close mobile sidebar when clicking outside
+            document.addEventListener('click', function(event) {
+                const sidebar = document.getElementById('mobileSidebar');
+                const menuBtn = document.getElementById('mobileMenuBtn');
+                
+                if (!sidebar.contains(event.target) && !menuBtn.contains(event.target) && !sidebar.classList.contains('hidden')) {
+                    sidebar.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournaments | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .tournament-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .tournament-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        .prize-gradient {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24, #fcd34d);
+        }
+        
+        .live-tournament {
+            border-left: 4px solid #ef4444;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { border-left-color: #ef4444; }
+            50% { border-left-color: #fca5a5; }
+            100% { border-left-color: #ef4444; }
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-upcoming { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .status-ongoing { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .status-finished { background: rgba(107, 114, 128, 0.2); color: #9ca3af; }
+        
+        .countdown-timer {
+            font-family: monospace;
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        
+        .bracket-match {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 4px 0;
+        }
+        
+        .match-winner {
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.1), transparent);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/clans.html" class="hover:text-purple-400 smooth-transition">Clans</a>
+                    <a href="/tournaments.html" class="text-purple-400 font-medium">Tournaments</a>
+                    <a href="/streams.html" class="hover:text-purple-400 smooth-transition">Streams</a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">My Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative py-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-gray-900 to-gray-900"></div>
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=2000')] opacity-10 bg-cover bg-center"></div>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="max-w-4xl mx-auto text-center" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    Compete in <span class="gradient-text">Tournaments</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Join thousands of players in competitive tournaments with cash prizes, exclusive rewards, and glory.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="createTournament()" 
+                           class="px-8 py-4 gradient-bg rounded-full font-bold text-lg hover-lift smooth-transition">
+                        <i class="fas fa-plus mr-2"></i>Create Tournament
+                    </button>
+                    <a href="#featured" 
+                       class="px-8 py-4 glassmorphism rounded-full font-bold text-lg hover-lift smooth-transition">
+                       <i class="fas fa-trophy mr-2"></i>Featured Tournaments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Quick Stats -->
+    <div class="container mx-auto px-4 -mt-8 mb-12">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" data-aos="fade-up">
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="activeTournaments">0</div>
+                <div class="text-gray-400">Active Now</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="totalPrize">$0</div>
+                <div class="text-gray-400">Total Prize Pool</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="totalPlayers">0</div>
+                <div class="text-gray-400">Registered Players</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="upcomingTournaments">0</div>
+                <div class="text-gray-400">Upcoming</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Featured Tournaments -->
+        <section id="featured" class="mb-16" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold">🔥 Featured Tournaments</h2>
+                <div class="flex space-x-3">
+                    <button onclick="filterTournaments('all')" 
+                            class="px-4 py-2 bg-purple-600 rounded-full text-sm">All</button>
+                    <button onclick="filterTournaments('upcoming')" 
+                            class="px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">Upcoming</button>
+                    <button onclick="filterTournaments('ongoing')" 
+                            class="px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">Live Now</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Featured tournament will be loaded here -->
+                <div class="lg:col-span-2">
+                    <div id="mainFeaturedTournament" class="tournament-card rounded-2xl overflow-hidden">
+                        <!-- Main featured tournament -->
+                    </div>
+                </div>
+                <div class="space-y-4" id="sideTournaments">
+                    <!-- Side tournaments -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- All Tournaments -->
+        <section data-aos="fade-up" data-aos-delay="100">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold">All Tournaments</h2>
+                <div class="relative">
+                    <input type="text" 
+                           placeholder="Search tournaments..."
+                           class="bg-gray-800 rounded-full px-6 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           oninput="searchTournaments(this.value)">
+                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="glassmorphism rounded-2xl p-6 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Game</label>
+                        <select id="filterGame" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyFilters()">
+                            <option value="">All Games</option>
+                            <!-- Games will be loaded dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Status</label>
+                        <select id="filterStatus" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyFilters()">
+                            <option value="">All Status</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="ongoing">Ongoing</option>
+                            <option value="finished">Finished</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Type</label>
+                        <select id="filterType" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyFilters()">
+                            <option value="">All Types</option>
+                            <option value="1v1">1v1</option>
+                            <option value="2v2">2v2</option>
+                            <option value="5v5">5v5</option>
+                            <option value="Battle Royale">Battle Royale</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Sort By</label>
+                        <select id="sortBy" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyFilters()">
+                            <option value="date">Start Date</option>
+                            <option value="prize">Prize Pool</option>
+                            <option value="participants">Participants</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tournaments Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tournamentsGrid">
+                <!-- Tournaments will be loaded here -->
+            </div>
+            
+            <!-- Pagination -->
+            <div class="mt-8 flex justify-center">
+                <div class="flex space-x-2" id="tournamentsPagination">
+                    <!-- Pagination will be generated here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- How It Works -->
+        <section class="mt-16 pt-16 border-t border-gray-800" data-aos="fade-up">
+            <h2 class="text-2xl font-bold text-center mb-12">How Tournaments Work</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-search text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Find Tournament</h3>
+                    <p class="text-gray-400">Browse through tournaments by game, type, and prize pool.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-plus text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Register</h3>
+                    <p class="text-gray-400">Register individually or as a team. Pay entry fee if required.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-gamepad text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Compete</h3>
+                    <p class="text-gray-400">Play matches according to the tournament schedule and rules.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-trophy text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Win Prizes</h3>
+                    <p class="text-gray-400">Win cash prizes, in-game items, and exclusive rewards.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+<div id="createTournamentModal"
+     class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center">
+
+    <div class="bg-gray-800 w-full max-w-4xl h-[90vh] rounded-2xl flex flex-col">
+
+        <div class="px-6 py-4 border-b border-gray-700 shrink-0">
+            <h3 class="text-2xl font-bold">Create New Tournament</h3>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-6 py-4">
+            <form id="tournamentForm" class="space-y-6">
+                    <!-- Basic Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-300 mb-2">Tournament Name</label>
+                            <input type="text" 
+                                   id="tournamentName"
+                                   required
+                                   placeholder="Enter tournament name"
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Game</label>
+                            <select id="tournamentGame" 
+                                    required
+                                    class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="">Select a game</option>
+                                <!-- Games will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-gray-300 mb-2">Description</label>
+                        <textarea id="tournamentDescription" 
+                                  rows="3"
+                                  required
+                                  placeholder="Describe your tournament..."
+                                  class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                    </div>
+                    
+                    <!-- Tournament Details -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-gray-300 mb-2">Type</label>
+                            <select id="tournamentType" 
+                                    required
+                                    class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                                <option value="1v1">1v1</option>
+                                <option value="2v2">2v2</option>
+                                <option value="3v3">3v3</option>
+                                <option value="5v5">5v5</option>
+                                <option value="Battle Royale">Battle Royale</option>
+                                <option value="Free For All">Free For All</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Format</label>
+                            <select id="tournamentFormat" 
+                                    required
+                                    class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                                <option value="Single Elimination">Single Elimination</option>
+                                <option value="Double Elimination">Double Elimination</option>
+                                <option value="Round Robin">Round Robin</option>
+                                <option value="Swiss">Swiss</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Max Participants</label>
+                            <input type="number" 
+                                   id="maxParticipants"
+                                   required
+                                   min="2"
+                                   max="256"
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3"
+                                   placeholder="e.g., 32">
+                        </div>
+                    </div>
+                    
+                    <!-- Prize Pool -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-300 mb-2">Prize Pool ($)</label>
+                            <input type="number" 
+                                   id="prizePool"
+                                   min="0"
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3"
+                                   placeholder="0 for free tournament">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Entry Fee ($)</label>
+                            <input type="number" 
+                                   id="entryFee"
+                                   min="0"
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3"
+                                   placeholder="0 for free entry">
+                        </div>
+                    </div>
+                    
+                    <!-- Schedule -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-300 mb-2">Start Date & Time</label>
+                            <input type="datetime-local" 
+                                   id="startDate"
+                                   required
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-300 mb-2">Registration Deadline</label>
+                            <input type="datetime-local" 
+                                   id="registrationDeadline"
+                                   class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                        </div>
+                    </div>
+                    
+                    <!-- Rules -->
+                    <div>
+                        <label class="block text-gray-300 mb-2">Rules (one per line)</label>
+                        <textarea id="tournamentRules" 
+                                  rows="4"
+                                  placeholder="Enter tournament rules, one per line..."
+                                  class="w-full bg-gray-700 rounded-lg px-4 py-3 resize-none"></textarea>
+                    </div>
+                    
+                    <!-- Stream Settings -->
+                    <div>
+                        <label class="block text-gray-300 mb-2">Stream URL (Optional)</label>
+                        <input type="url" 
+                               id="streamUrl"
+                               placeholder="https://twitch.tv/..."
+                               class="w-full bg-gray-700 rounded-lg px-4 py-3">
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="flex space-x-4 pt-4">
+                        <button type="button" 
+                                onclick="closeCreateTournamentModal()"
+                                class="flex-1 py-3 bg-gray-700 rounded-lg font-bold hover:bg-gray-600 smooth-transition">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                                id="createTournamentBtn"
+                                class="flex-1 gradient-bg text-white py-3 rounded-lg font-bold hover-lift smooth-transition">
+                            Create Tournament
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let tournaments = [];
+        let currentPage = 1;
+        const tournamentsPerPage = 9;
+        
+        // Load tournaments on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadTournaments();
+            await loadTournamentStats();
+            await loadGamesForFilter();
+        });
+        
+        // Load tournaments
+        async function loadTournaments(page = 1) {
+            try {
+                const status = document.getElementById('filterStatus')?.value || 'upcoming';
+                const game = document.getElementById('filterGame')?.value || '';
+                const type = document.getElementById('filterType')?.value || '';
+                const sort = document.getElementById('sortBy')?.value || 'date';
+                
+                let url = `/api/tournaments?status=${status}&page=${page}&limit=${tournamentsPerPage}`;
+                if (game) url += `&game=${game}`;
+                if (type) url += `&type=${type}`;
+                if (sort) url += `&sort=${sort}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                tournaments = data.tournaments || [];
+                
+                // Update featured tournaments
+                updateFeaturedTournaments(tournaments.slice(0, 4));
+                
+                // Update tournaments grid
+                updateTournamentsGrid(tournaments);
+                
+                // Update pagination
+                updateTournamentsPagination(page, data.pagination?.pages || 1);
+                
+            } catch (error) {
+                console.error('Error loading tournaments:', error);
+            }
+        }
+        
+        // Load tournament stats
+        async function loadTournamentStats() {
+            try {
+                // In production, implement actual stats endpoint
+                document.getElementById('activeTournaments').textContent = '24';
+                document.getElementById('totalPrize').textContent = '$15,240';
+                document.getElementById('totalPlayers').textContent = '2.5K';
+                document.getElementById('upcomingTournaments').textContent = '48';
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load games for filter dropdown
+        async function loadGamesForFilter() {
+            try {
+                const response = await fetch('/api/games?limit=10');
+                const data = await response.json();
+                
+                const select = document.getElementById('filterGame');
+                const tournamentSelect = document.getElementById('tournamentGame');
+                
+                if (data.games && data.games.length > 0) {
+                    data.games.forEach(game => {
+                        const option = `<option value="${game._id}">${game.title}</option>`;
+                        select.innerHTML += option;
+                        tournamentSelect.innerHTML += option;
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Error loading games:', error);
+            }
+        }
+        
+        // Update featured tournaments
+        function updateFeaturedTournaments(featured) {
+            if (!featured || featured.length === 0) return;
+            
+            const mainContainer = document.getElementById('mainFeaturedTournament');
+            const sideContainer = document.getElementById('sideTournaments');
+            
+            // Main featured tournament (first one)
+            const mainTournament = featured[0];
+            mainContainer.innerHTML = `
+                <div class="relative">
+                    <div class="h-48 bg-gradient-to-r from-purple-600 to-pink-600"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-6">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <span class="status-badge status-${mainTournament.status}">${mainTournament.status}</span>
+                            <span class="text-sm px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full">
+                                <i class="fas fa-gem mr-1"></i>Featured
+                            </span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">${mainTournament.title}</h3>
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="flex items-center space-x-2">
+                                <img src="${mainTournament.game?.coverImage}" 
+                                     alt="${mainTournament.game?.title}" 
+                                     class="w-8 h-8 rounded-lg">
+                                <span>${mainTournament.game?.title}</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-users text-gray-400"></i>
+                                <span>${mainTournament.currentParticipants}/${mainTournament.maxParticipants}</span>
+                            </div>
+                            ${mainTournament.prizePool > 0 ? `
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-trophy text-yellow-400"></i>
+                                <span class="font-bold">$${mainTournament.prizePool.toLocaleString()}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="flex space-x-3">
+                            <button onclick="viewTournament('${mainTournament._id}')" 
+                                    class="px-6 py-3 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                                View Details
+                            </button>
+                            ${mainTournament.status === 'upcoming' ? `
+                            <button onclick="registerForTournament('${mainTournament._id}')" 
+                                    class="px-6 py-3 bg-green-600 rounded-lg hover:bg-green-700 smooth-transition">
+                                Register Now
+                            </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Side tournaments (next 3)
+            sideContainer.innerHTML = featured.slice(1, 4).map(tournament => `
+                <div class="tournament-card rounded-2xl p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="status-badge status-${tournament.status}">${tournament.status}</span>
+                            <h4 class="font-bold mt-2">${tournament.title}</h4>
+                        </div>
+                        ${tournament.prizePool > 0 ? `
+                        <div class="text-right">
+                            <div class="text-sm font-bold text-yellow-400">$${tournament.prizePool}</div>
+                            <div class="text-xs text-gray-400">Prize</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <img src="${tournament.game?.coverImage}" 
+                                 alt="${tournament.game?.title}" 
+                                 class="w-6 h-6 rounded">
+                            <span class="text-sm">${tournament.game?.title}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-400">Starts</span>
+                            <span class="text-sm">${new Date(tournament.startDate).toLocaleDateString()}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-400">Participants</span>
+                            <span>${tournament.currentParticipants}/${tournament.maxParticipants}</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="viewTournament('${tournament._id}')" 
+                            class="w-full py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                        View Details
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // Update tournaments grid
+        function updateTournamentsGrid(tournamentsList) {
+            const container = document.getElementById('tournamentsGrid');
+            
+            if (!tournamentsList || tournamentsList.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-3 text-center py-12">
+                        <i class="fas fa-trophy text-4xl text-gray-600 mb-4"></i>
+                        <h3 class="text-xl font-bold mb-2">No Tournaments Found</h3>
+                        <p class="text-gray-400 mb-6">Try adjusting your filters or create a new tournament!</p>
+                        <button onclick="createTournament()" 
+                                class="px-6 py-3 gradient-bg rounded-full font-bold hover-lift smooth-transition">
+                            <i class="fas fa-plus mr-2"></i>Create Tournament
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = tournamentsList.map(tournament => `
+                <div class="tournament-card rounded-2xl p-6 ${tournament.status === 'ongoing' ? 'live-tournament' : ''}">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="status-badge status-${tournament.status}">${tournament.status}</span>
+                            <h4 class="font-bold mt-2">${tournament.title}</h4>
+                        </div>
+                        ${tournament.prizePool > 0 ? `
+                        <div class="text-right">
+                            <div class="text-lg font-bold prize-gradient bg-clip-text text-transparent">
+                                $${tournament.prizePool.toLocaleString()}
+                            </div>
+                            <div class="text-xs text-gray-400">Prize Pool</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="${tournament.game?.coverImage}" 
+                                 alt="${tournament.game?.title}" 
+                                 class="w-10 h-10 rounded-lg">
+                            <div>
+                                <div class="font-medium">${tournament.game?.title}</div>
+                                <div class="text-sm text-gray-400">${tournament.type} • ${tournament.format}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="text-sm text-gray-400">Starts</div>
+                                <div class="font-medium">${new Date(tournament.startDate).toLocaleDateString()}</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400">Players</div>
+                                <div class="font-medium">${tournament.currentParticipants}/${tournament.maxParticipants}</div>
+                            </div>
+                        </div>
+                        
+                        ${tournament.status === 'upcoming' ? `
+                        <div class="text-center py-2 bg-gray-800/50 rounded-lg">
+                            <div class="text-sm text-gray-400">Starts in</div>
+                            <div class="countdown-timer" data-start="${tournament.startDate}">
+                                --:--:--
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="viewTournament('${tournament._id}')" 
+                                class="flex-1 py-2 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                            View Details
+                        </button>
+                        ${tournament.status === 'upcoming' ? `
+                        <button onclick="registerForTournament('${tournament._id}')" 
+                                class="flex-1 py-2 bg-green-600 rounded-lg hover:bg-green-700 smooth-transition">
+                            Register
+                        </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Initialize countdown timers
+            initializeCountdownTimers();
+        }
+        
+        // Initialize countdown timers
+        function initializeCountdownTimers() {
+            document.querySelectorAll('.countdown-timer').forEach(timer => {
+                const startDate = new Date(timer.dataset.start);
+                updateCountdown(timer, startDate);
+                
+                // Update every second
+                setInterval(() => updateCountdown(timer, startDate), 1000);
+            });
+        }
+        
+        // Update countdown timer
+        function updateCountdown(element, endDate) {
+            const now = new Date();
+            const diff = endDate - now;
+            
+            if (diff <= 0) {
+                element.textContent = 'STARTED';
+                return;
+            }
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            if (days > 0) {
+                element.textContent = `${days}d ${hours}h ${minutes}m`;
+            } else {
+                element.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // Update pagination
+        function updateTournamentsPagination(currentPage, totalPages) {
+            const container = document.getElementById('tournamentsPagination');
+            let html = '';
+            
+            if (currentPage > 1) {
+                html += `<button onclick="changeTournamentsPage(${currentPage - 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-left"></i>
+                        </button>`;
+            }
+            
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button onclick="changeTournamentsPage(${i})" 
+                          class="px-4 py-2 rounded-lg smooth-transition ${i === currentPage ? 'bg-purple-600' : 'bg-gray-800 hover:bg-gray-700'}">
+                          ${i}
+                        </button>`;
+            }
+            
+            if (currentPage < totalPages) {
+                html += `<button onclick="changeTournamentsPage(${currentPage + 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-right"></i>
+                        </button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Change tournaments page
+        function changeTournamentsPage(page) {
+            currentPage = page;
+            loadTournaments(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Filter tournaments
+        function filterTournaments(filter) {
+            document.getElementById('filterStatus').value = filter;
+            applyFilters();
+        }
+        
+        // Apply filters
+        function applyFilters() {
+            currentPage = 1;
+            loadTournaments(1);
+        }
+        
+        // Search tournaments
+        function searchTournaments(query) {
+            alert(`Searching for: ${query}`);
+            // Implement actual search
+        }
+        
+        // Create tournament modal
+        function createTournament() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            document.getElementById('createTournamentModal').classList.remove('hidden');
+        }
+        
+        // Close create tournament modal
+        function closeCreateTournamentModal() {
+            document.getElementById('createTournamentModal').classList.add('hidden');
+            document.getElementById('tournamentForm').reset();
+        }
+        
+        // Submit tournament form
+        document.getElementById('tournamentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const rulesText = document.getElementById('tournamentRules').value;
+            const rules = rulesText.split('\n').filter(rule => rule.trim().length > 0);
+            
+            const tournamentData = {
+                title: document.getElementById('tournamentName').value,
+                game: document.getElementById('tournamentGame').value,
+                description: document.getElementById('tournamentDescription').value,
+                type: document.getElementById('tournamentType').value,
+                format: document.getElementById('tournamentFormat').value,
+                maxParticipants: parseInt(document.getElementById('maxParticipants').value),
+                prizePool: parseFloat(document.getElementById('prizePool').value) || 0,
+                entryFee: parseFloat(document.getElementById('entryFee').value) || 0,
+                startDate: document.getElementById('startDate').value,
+                registrationDeadline: document.getElementById('registrationDeadline').value || undefined,
+                rules: rules,
+                streamUrl: document.getElementById('streamUrl').value || undefined
+            };
+            
+            const submitBtn = document.getElementById('createTournamentBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mr-3"></div>
+                    Creating Tournament...
+                </div>
+            `;
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/tournaments', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(tournamentData)
+                });
+                
+                if (response.ok) {
+                    submitBtn.innerHTML = `
+                        <div class="flex items-center justify-center text-green-300">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            Tournament Created!
+                        </div>
+                    `;
+                    
+                    setTimeout(() => {
+                        closeCreateTournamentModal();
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        
+                        // Reload tournaments
+                        loadTournaments(currentPage);
+                        
+                        alert('Tournament created successfully!');
+                    }, 1500);
+                }
+            } catch (error) {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                alert('Failed to create tournament. Please try again.');
+            }
+        });
+        
+        // View tournament details
+        function viewTournament(tournamentId) {
+            window.location.href = `/tournament-details.html?id=${tournamentId}`;
+        }
+        
+        // Register for tournament
+        async function registerForTournament(tournamentId) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            if (confirm('Are you sure you want to register for this tournament?')) {
+                try {
+                    const response = await fetch(`/api/tournaments/${tournamentId}/register`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        alert('Successfully registered for the tournament!');
+                    } else {
+                        const error = await response.json();
+                        alert(error.error || 'Failed to register for tournament');
+                    }
+                } catch (error) {
+                    console.error('Error registering for tournament:', error);
+                    alert('Failed to register for tournament');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

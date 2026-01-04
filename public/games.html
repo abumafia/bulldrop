@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .game-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
+        }
+        
+        .game-cover {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .genre-badge {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .platform-badge {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .rating-stars {
+            color: #f59e0b;
+        }
+        
+        .trending-badge {
+            background: linear-gradient(45deg, #ef4444, #f59e0b);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .filter-sidebar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .live-indicator {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation (same as before) -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/games.html" class="text-purple-400 font-medium">Games</a>
+                    <a href="/clans.html" class="hover:text-purple-400 smooth-transition">Clans</a>
+                    <a href="/tournaments.html" class="hover:text-purple-400 smooth-transition">Tournaments</a>
+                    <a href="/streams.html" class="hover:text-purple-400 smooth-transition">Streams</a>
+                    <a href="/leaderboards.html" class="hover:text-purple-400 smooth-transition">Leaderboards</a>
+                    <!-- Auth buttons -->
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden py-20">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-gray-900 to-gray-900"></div>
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=2000')] opacity-10 bg-cover bg-center"></div>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="max-w-4xl mx-auto text-center" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    Discover <span class="gradient-text">Amazing Games</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Join millions of gamers, track your stats, climb leaderboards, and compete in tournaments.
+                </p>
+                <div class="relative max-w-xl mx-auto">
+                    <input type="text" 
+                           placeholder="Search games, clans, tournaments..."
+                           class="w-full bg-gray-800 rounded-full px-8 py-4 pl-14 text-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <i class="fas fa-search absolute left-6 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Filters Sidebar -->
+            <div class="lg:w-1/4">
+                <div class="filter-sidebar rounded-2xl p-6 sticky top-24">
+                    <h3 class="text-xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-filter mr-3 text-purple-400"></i>
+                        Filters
+                    </h3>
+                    
+                    <!-- Genre Filter -->
+                    <div class="mb-8">
+                        <h4 class="font-bold mb-4">Genre</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="genre" value="FPS" class="mr-3">
+                                <span>FPS</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="genre" value="MOBA" class="mr-3">
+                                <span>MOBA</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="genre" value="Battle Royale" class="mr-3">
+                                <span>Battle Royale</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="genre" value="RPG" class="mr-3">
+                                <span>RPG</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="genre" value="Strategy" class="mr-3">
+                                <span>Strategy</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Platform Filter -->
+                    <div class="mb-8">
+                        <h4 class="font-bold mb-4">Platform</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="platform" value="PC" class="mr-3">
+                                <span>PC</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="platform" value="PlayStation" class="mr-3">
+                                <span>PlayStation</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="platform" value="Xbox" class="mr-3">
+                                <span>Xbox</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="platform" value="Mobile" class="mr-3">
+                                <span>Mobile</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Sort Options -->
+                    <div class="mb-8">
+                        <h4 class="font-bold mb-4">Sort By</h4>
+                        <select class="w-full bg-gray-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="popular">Most Popular</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="newest">Newest</option>
+                            <option value="active">Most Active</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="applyFilters()" 
+                            class="w-full py-3 gradient-bg rounded-lg font-bold hover-lift smooth-transition">
+                        Apply Filters
+                    </button>
+                </div>
+                
+                <!-- Live Streams -->
+                <div class="mt-8 filter-sidebar rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-broadcast-tower mr-3 text-red-400"></i>
+                        Live Now
+                    </h3>
+                    <div class="space-y-4" id="liveStreams">
+                        <!-- Streams will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Games Grid -->
+            <div class="lg:w-3/4">
+                <!-- Featured Games -->
+                <div class="mb-8" data-aos="fade-up">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold">Featured Games</h2>
+                        <a href="#" class="text-purple-400 hover:text-purple-300 smooth-transition">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                    <div class="relative overflow-hidden rounded-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-r from-purple-900/50 to-transparent z-10"></div>
+                        <div class="h-64 md:h-80 bg-[url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200')] bg-cover bg-center"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <span class="trending-badge px-3 py-1 rounded-full text-xs font-bold">TRENDING</span>
+                                <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs">
+                                    24K Live Players
+                                </span>
+                            </div>
+                            <h3 class="text-2xl md:text-3xl font-bold mb-2">Fortnite Chapter 5</h3>
+                            <p class="text-gray-300 mb-4 max-w-xl">Battle Royale reimagined with new weapons, map, and mechanics</p>
+                            <div class="flex items-center space-x-4">
+                                <button class="px-6 py-2 bg-purple-600 rounded-full hover:bg-purple-700 smooth-transition">
+                                    <i class="fas fa-play mr-2"></i>Play Now
+                                </button>
+                                <button class="px-6 py-2 bg-gray-800 rounded-full hover:bg-gray-700 smooth-transition">
+                                    <i class="fas fa-users mr-2"></i>Find Squad
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- All Games -->
+                <div data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold">All Games</h2>
+                        <div class="text-gray-400" id="gameCount">Loading...</div>
+                    </div>
+                    
+                    <div class="game-grid" id="gamesGrid">
+                        <!-- Games will be loaded here -->
+                        <div class="text-center py-12 col-span-full">
+                            <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+                            <p class="text-gray-400">Loading games...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="mt-8 flex justify-center">
+                        <div class="flex space-x-2" id="gamesPagination">
+                            <!-- Pagination will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gaming Stats Section -->
+    <section class="py-16 bg-gray-800/50 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12" data-aos="fade-up">
+                <h2 class="text-3xl font-bold mb-4">Gaming Community Stats</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Join our growing community of competitive gamers</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8" data-aos="fade-up" data-aos-delay="100">
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="totalPlayers">0</div>
+                    <div class="text-gray-400">Active Players</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="totalMatches">0</div>
+                    <div class="text-gray-400">Matches Played</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="totalClans">0</div>
+                    <div class="text-gray-400">Active Clans</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="liveStreamsCount">0</div>
+                    <div class="text-gray-400">Live Streams</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Trending Tournaments -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between mb-8" data-aos="fade-up">
+                <h2 class="text-2xl font-bold">🔥 Trending Tournaments</h2>
+                <a href="/tournaments.html" class="text-purple-400 hover:text-purple-300 smooth-transition">
+                    View All Tournaments <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="trendingTournaments" data-aos="fade-up" data-aos-delay="100">
+                <!-- Tournaments will be loaded here -->
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                            <i class="fas fa-gamepad text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-2">© 2024 The Ultimate Gaming Community</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Support</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">API</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Careers</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Partners</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let currentPage = 1;
+        const gamesPerPage = 12;
+        
+        // Load games on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadGames();
+            await loadLiveStreams();
+            await loadCommunityStats();
+            await loadTrendingTournaments();
+        });
+        
+        // Load games with pagination
+        async function loadGames(page = 1) {
+            try {
+                const response = await fetch(`/api/games?page=${page}&limit=${gamesPerPage}`);
+                const data = await response.json();
+                
+                const grid = document.getElementById('gamesGrid');
+                const pagination = document.getElementById('gamesPagination');
+                
+                if (data.games && data.games.length > 0) {
+                    grid.innerHTML = data.games.map(game => `
+                        <div class="game-card rounded-2xl overflow-hidden cursor-pointer" 
+                             onclick="viewGame('${game._id}')">
+                            <div class="game-cover" style="background-image: url('${game.coverImage}')"></div>
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="font-bold text-lg truncate">${game.title}</h3>
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <span>${game.rating.toFixed(1)}</span>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-gray-300 text-sm mb-4 line-clamp-2">${game.description}</p>
+                                
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    ${game.genre.slice(0, 2).map(genre => `
+                                        <span class="genre-badge px-2 py-1 rounded-full text-xs">${genre}</span>
+                                    `).join('')}
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <div class="flex space-x-2">
+                                        ${game.platform.map(platform => `
+                                            <span class="platform-badge px-2 py-1 rounded-full text-xs">${platform}</span>
+                                        `).join('')}
+                                    </div>
+                                    <div class="text-sm text-gray-400">
+                                        <i class="fas fa-users mr-1"></i>${game.activePlayers.toLocaleString()}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    // Update game count
+                    document.getElementById('gameCount').textContent = 
+                        `Showing ${((page - 1) * gamesPerPage) + 1}-${Math.min(page * gamesPerPage, data.total)} of ${data.total} games`;
+                    
+                    // Generate pagination
+                    generatePagination(pagination, page, data.pagination.pages);
+                    
+                } else {
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <i class="fas fa-gamepad text-4xl text-gray-600 mb-4"></i>
+                            <h3 class="text-xl font-bold mb-2">No Games Found</h3>
+                            <p class="text-gray-400">Try adjusting your filters</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading games:', error);
+            }
+        }
+        
+        // Load live streams
+        async function loadLiveStreams() {
+            try {
+                const response = await fetch('/api/streams/live');
+                const streams = await response.json();
+                
+                const container = document.getElementById('liveStreams');
+                
+                if (streams.length > 0) {
+                    container.innerHTML = streams.slice(0, 3).map(stream => `
+                        <div class="flex items-center space-x-3 p-3 bg-gray-800/50 rounded-lg hover:bg-gray-800 smooth-transition cursor-pointer">
+                            <div class="relative">
+                                <img src="${stream.user.avatar}" alt="${stream.user.username}" 
+                                     class="w-12 h-12 rounded-full">
+                                <div class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-medium truncate">${stream.user.username}</p>
+                                <p class="text-sm text-gray-400 truncate">${stream.game.title}</p>
+                                <div class="flex items-center text-sm text-red-400">
+                                    <i class="fas fa-eye mr-1"></i>
+                                    <span>${stream.viewers}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="text-center py-4 text-gray-400">
+                            <i class="fas fa-broadcast-tower text-2xl mb-2"></i>
+                            <p>No live streams</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading streams:', error);
+            }
+        }
+        
+        // Load community stats
+        async function loadCommunityStats() {
+            try {
+                // In production, implement actual stats endpoint
+                document.getElementById('totalPlayers').textContent = '1.2M';
+                document.getElementById('totalMatches').textContent = '4.8M';
+                document.getElementById('totalClans').textContent = '12.5K';
+                document.getElementById('liveStreamsCount').textContent = '342';
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load trending tournaments
+        async function loadTrendingTournaments() {
+            try {
+                const response = await fetch('/api/tournaments?status=upcoming&limit=3');
+                const data = await response.json();
+                
+                const container = document.getElementById('trendingTournaments');
+                
+                if (data.tournaments && data.tournaments.length > 0) {
+                    container.innerHTML = data.tournaments.map(tournament => `
+                        <div class="bg-gray-800/50 rounded-2xl p-6 hover:bg-gray-800 smooth-transition cursor-pointer">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <img src="${tournament.game.coverImage}" alt="${tournament.game.title}" 
+                                     class="w-12 h-12 rounded-lg">
+                                <div>
+                                    <h4 class="font-bold">${tournament.title}</h4>
+                                    <p class="text-sm text-gray-400">${tournament.game.title}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-gray-400">Prize Pool</span>
+                                    <span class="font-bold text-yellow-400">$${tournament.prizePool.toLocaleString()}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-gray-400">Participants</span>
+                                    <span>${tournament.currentParticipants}/${tournament.maxParticipants}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-gray-400">Starts</span>
+                                    <span>${new Date(tournament.startDate).toLocaleDateString()}</span>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full py-2 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                                Register Now
+                            </button>
+                        </div>
+                    `).join('');
+                }
+                
+            } catch (error) {
+                console.error('Error loading tournaments:', error);
+            }
+        }
+        
+        // Generate pagination
+        function generatePagination(container, currentPage, totalPages) {
+            let html = '';
+            
+            if (currentPage > 1) {
+                html += `<button onclick="changePage(${currentPage - 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-left"></i>
+                        </button>`;
+            }
+            
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button onclick="changePage(${i})" 
+                          class="px-4 py-2 rounded-lg smooth-transition ${i === currentPage ? 'bg-purple-600' : 'bg-gray-800 hover:bg-gray-700'}">
+                          ${i}
+                        </button>`;
+            }
+            
+            if (currentPage < totalPages) {
+                html += `<button onclick="changePage(${currentPage + 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-right"></i>
+                        </button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Change page
+        function changePage(page) {
+            currentPage = page;
+            loadGames(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // View game details
+        function viewGame(gameId) {
+            window.location.href = `/game.html?id=${gameId}`;
+        }
+        
+        // Apply filters
+        function applyFilters() {
+            // Implement filter logic
+            alert('Filter feature coming soon!');
+        }
+    </script>
+</body>
+</html>

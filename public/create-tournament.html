@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Tournament | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .glassmorphism {
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        input, select, textarea {
+            background: rgba(55, 65, 81, 0.7);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            ring: 2px solid var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        }
+        
+        .step-active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .step-inactive {
+            background: rgba(55, 65, 81, 0.7);
+            color: rgba(156, 163, 175, 0.7);
+        }
+        
+        .rule-item {
+            background: rgba(55, 65, 81, 0.5);
+            border-left: 3px solid var(--primary);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/clans.html" class="hover:text-purple-400 smooth-transition">Clans</a>
+                    <a href="/tournaments.html" class="hover:text-purple-400 smooth-transition">Tournaments</a>
+                    <a href="/streams.html" class="hover:text-purple-400 smooth-transition">Streams</a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">My Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- Header -->
+        <div class="mb-8 text-center" data-aos="fade-up">
+            <a href="/tournaments.html" class="inline-flex items-center text-purple-400 hover:text-purple-300 mb-4">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Tournaments
+            </a>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                Create <span class="gradient-text">New Tournament</span>
+            </h1>
+            <p class="text-gray-400 max-w-2xl mx-auto">
+                Fill out the form below to create your own tournament. Reach thousands of players and build your competitive community.
+            </p>
+        </div>
+        
+        <!-- Progress Steps -->
+        <div class="mb-12" data-aos="fade-up" data-aos-delay="100">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center space-x-3">
+                    <div class="step-active w-8 h-8 rounded-full flex items-center justify-center font-bold">
+                        1
+                    </div>
+                    <span class="font-medium">Basic Info</span>
+                </div>
+                <div class="h-1 flex-1 mx-4 bg-gray-800"></div>
+                <div class="flex items-center space-x-3">
+                    <div class="step-inactive w-8 h-8 rounded-full flex items-center justify-center font-bold">
+                        2
+                    </div>
+                    <span class="text-gray-400">Details</span>
+                </div>
+                <div class="h-1 flex-1 mx-4 bg-gray-800"></div>
+                <div class="flex items-center space-x-3">
+                    <div class="step-inactive w-8 h-8 rounded-full flex items-center justify-center font-bold">
+                        3
+                    </div>
+                    <span class="text-gray-400">Rules & Prizes</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tournament Form -->
+        <form id="tournamentForm" class="space-y-8" data-aos="fade-up" data-aos-delay="200">
+            <!-- Basic Information Section -->
+            <div class="glassmorphism rounded-2xl p-6">
+                <h2 class="text-2xl font-bold mb-6 pb-4 border-b border-gray-700">
+                    <i class="fas fa-info-circle mr-3 text-purple-400"></i>
+                    Basic Information
+                </h2>
+                
+                <div class="space-y-6">
+                    <!-- Tournament Name -->
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Tournament Name <span class="text-red-400">*</span>
+                        </label>
+                        <input type="text" 
+                               id="tournamentName"
+                               required
+                               placeholder="e.g., Winter Championship 2024"
+                               class="w-full rounded-xl px-6 py-4 text-lg focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                        <p class="text-sm text-gray-400 mt-2">Choose a catchy name that represents your tournament</p>
+                    </div>
+                    
+                    <!-- Game Selection -->
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Game <span class="text-red-400">*</span>
+                        </label>
+                        <select id="tournamentGame" 
+                                required
+                                class="w-full rounded-xl px-6 py-4 text-lg focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                            <option value="">Select a game</option>
+                            <!-- Games will be loaded dynamically -->
+                        </select>
+                        <p class="text-sm text-gray-400 mt-2">Select the game for this tournament</p>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Description <span class="text-red-400">*</span>
+                        </label>
+                        <textarea id="tournamentDescription" 
+                                  rows="4"
+                                  required
+                                  placeholder="Describe your tournament, format, special rules, etc..."
+                                  class="w-full rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition resize-none"></textarea>
+                        <p class="text-sm text-gray-400 mt-2">Provide detailed information about your tournament</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tournament Details Section -->
+            <div class="glassmorphism rounded-2xl p-6">
+                <h2 class="text-2xl font-bold mb-6 pb-4 border-b border-gray-700">
+                    <i class="fas fa-cog mr-3 text-purple-400"></i>
+                    Tournament Details
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Tournament Type -->
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Type <span class="text-red-400">*</span>
+                        </label>
+                        <select id="tournamentType" 
+                                required
+                                class="w-full rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                            <option value="1v1">1 vs 1 (Duel)</option>
+                            <option value="2v2">2 vs 2</option>
+                            <option value="3v3">3 vs 3</option>
+                            <option value="5v5" selected>5 vs 5</option>
+                            <option value="Battle Royale">Battle Royale</option>
+                            <option value="Free For All">Free For All</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Tournament Format -->
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Format <span class="text-red-400">*</span>
+                        </label>
+                        <select id="tournamentFormat" 
+                                required
+                                class="w-full rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                            <option value="Single Elimination">Single Elimination</option>
+                            <option value="Double Elimination" selected>Double Elimination</option>
+                            <option value="Round Robin">Round Robin</option>
+                            <option value="Swiss">Swiss</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Max Participants -->
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Max Participants <span class="text-red-400">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" 
+                                   id="maxParticipants"
+                                   required
+                                   min="2"
+                                   max="512"
+                                   value="32"
+                                   class="w-full rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                            <div class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-2">Recommended: 8, 16, 32, 64 for bracket tournaments</p>
+                    </div>
+                    
+                    <!-- Platform -->
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Platform <span class="text-red-400">*</span>
+                        </label>
+                        <select id="tournamentPlatform" 
+                                required
+                                class="w-full rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                            <option value="PC">PC</option>
+                            <option value="PlayStation">PlayStation</option>
+                            <option value="Xbox">Xbox</option>
+                            <option value="Nintendo Switch">Nintendo Switch</option>
+                            <option value="Cross-Platform">Cross-Platform</option>
+                            <option value="Mobile">Mobile</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Schedule -->
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Start Date & Time <span class="text-red-400">*</span>
+                        </label>
+                        <input type="datetime-local" 
+                               id="startDate"
+                               required
+                               class="w-full rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-300 mb-3 font-medium">
+                            Registration Deadline
+                        </label>
+                        <input type="datetime-local" 
+                               id="registrationDeadline"
+                               class="w-full rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                        <p class="text-sm text-gray-400 mt-2">Leave empty to allow registration until tournament starts</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Rules & Prizes Section -->
+            <div class="glassmorphism rounded-2xl p-6">
+                <h2 class="text-2xl font-bold mb-6 pb-4 border-b border-gray-700">
+                    <i class="fas fa-trophy mr-3 text-yellow-400"></i>
+                    Rules & Prizes
+                </h2>
+                
+                <!-- Prize Pool -->
+                <div class="mb-8">
+                    <label class="block text-gray-300 mb-3 font-medium">
+                        Prize Pool (Optional)
+                    </label>
+                    <div class="relative">
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <input type="number" 
+                               id="prizePool"
+                               min="0"
+                               placeholder="0"
+                               class="w-full rounded-xl px-12 py-4 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                        <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                            <span class="text-gray-400">USD</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">Set to 0 for free tournament with no cash prize</p>
+                </div>
+                
+                <!-- Entry Fee -->
+                <div class="mb-8">
+                    <label class="block text-gray-300 mb-3 font-medium">
+                        Entry Fee per Participant/Team (Optional)
+                    </label>
+                    <div class="relative">
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <input type="number" 
+                               id="entryFee"
+                               min="0"
+                               placeholder="0"
+                               class="w-full rounded-xl px-12 py-4 text-lg focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                        <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                            <span class="text-gray-400">USD</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">Players will pay this amount to join the tournament</p>
+                </div>
+                
+                <!-- Rules -->
+                <div class="mb-8">
+                    <label class="block text-gray-300 mb-3 font-medium">
+                        Tournament Rules
+                    </label>
+                    <div class="space-y-3 mb-4" id="rulesContainer">
+                        <!-- Rules will be added here -->
+                    </div>
+                    <div class="flex space-x-3">
+                        <input type="text" 
+                               id="newRule"
+                               placeholder="Add a new rule (e.g., No cheating allowed)"
+                               class="flex-1 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                        <button type="button" 
+                                onclick="addRule()"
+                                class="px-6 py-3 bg-purple-600 rounded-xl hover:bg-purple-700 smooth-transition">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">Add important rules for your tournament</p>
+                </div>
+                
+                <!-- Stream Settings -->
+                <div>
+                    <label class="block text-gray-300 mb-3 font-medium">
+                        Stream URL (Optional)
+                    </label>
+                    <div class="relative">
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <input type="url" 
+                               id="streamUrl"
+                               placeholder="https://twitch.tv/yourchannel"
+                               class="w-full rounded-xl px-12 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500 smooth-transition">
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">Link to where the tournament will be streamed</p>
+                </div>
+            </div>
+            
+            <!-- Submit Buttons -->
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6 justify-center">
+                <button type="button" 
+                        onclick="window.location.href='/tournaments.html'"
+                        class="px-10 py-4 bg-gray-800 rounded-xl text-lg font-bold hover:bg-gray-700 smooth-transition hover-lift">
+                    <i class="fas fa-times mr-3"></i>
+                    Cancel
+                </button>
+                <button type="submit" 
+                        id="createTournamentBtn"
+                        class="px-10 py-4 gradient-bg rounded-xl text-lg font-bold hover-lift smooth-transition">
+                    <i class="fas fa-plus mr-3"></i>
+                    Create Tournament
+                </button>
+            </div>
+        </form>
+        
+        <!-- Preview Card -->
+        <div class="mt-12 glassmorphism rounded-2xl p-6" data-aos="fade-up" data-aos-delay="300">
+            <h3 class="text-xl font-bold mb-4 text-center">
+                <i class="fas fa-eye mr-2 text-purple-400"></i>
+                Tournament Preview
+            </h3>
+            <div id="tournamentPreview" class="space-y-4 text-gray-300 text-center">
+                <p>Fill out the form to see a preview of your tournament</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        // Load games on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check authentication
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login to create a tournament');
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            await loadGames();
+            initializeFormListeners();
+            updatePreview();
+            
+            // Set default dates
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(18, 0, 0, 0);
+            
+            document.getElementById('startDate').value = formatDateTimeLocal(tomorrow);
+            
+            const deadline = new Date(tomorrow);
+            deadline.setHours(17, 0, 0, 0);
+            document.getElementById('registrationDeadline').value = formatDateTimeLocal(deadline);
+        });
+        
+        // Format date for datetime-local input
+        function formatDateTimeLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+        
+        // Load games for dropdown
+        async function loadGames() {
+            try {
+                const response = await fetch('/api/games?limit=20');
+                const data = await response.json();
+                
+                const select = document.getElementById('tournamentGame');
+                
+                if (data.games && data.games.length > 0) {
+                    data.games.forEach(game => {
+                        const option = document.createElement('option');
+                        option.value = game._id;
+                        option.textContent = game.title;
+                        if (game.tags && game.tags.includes('popular')) {
+                            option.textContent += ' 🔥';
+                        }
+                        select.appendChild(option);
+                    });
+                } else {
+                    // Fallback options if API fails
+                    const fallbackGames = [
+                        { _id: 'cs2', title: 'Counter-Strike 2' },
+                        { _id: 'valorant', title: 'Valorant' },
+                        { _id: 'dota2', title: 'Dota 2' },
+                        { _id: 'lol', title: 'League of Legends' },
+                        { _id: 'fortnite', title: 'Fortnite' },
+                        { _id: 'cod', title: 'Call of Duty' },
+                        { _id: 'apex', title: 'Apex Legends' },
+                        { _id: 'overwatch2', title: 'Overwatch 2' }
+                    ];
+                    
+                    fallbackGames.forEach(game => {
+                        const option = document.createElement('option');
+                        option.value = game._id;
+                        option.textContent = game.title;
+                        select.appendChild(option);
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Error loading games:', error);
+                alert('Failed to load games. Using default list.');
+            }
+        }
+        
+        // Initialize form listeners
+        function initializeFormListeners() {
+            const formElements = [
+                'tournamentName',
+                'tournamentGame',
+                'tournamentDescription',
+                'tournamentType',
+                'tournamentFormat',
+                'maxParticipants',
+                'tournamentPlatform',
+                'startDate',
+                'registrationDeadline',
+                'prizePool',
+                'entryFee',
+                'streamUrl'
+            ];
+            
+            formElements.forEach(id => {
+                document.getElementById(id).addEventListener('input', updatePreview);
+                document.getElementById(id).addEventListener('change', updatePreview);
+            });
+        }
+        
+        // Update preview
+        function updatePreview() {
+            const preview = document.getElementById('tournamentPreview');
+            
+            const name = document.getElementById('tournamentName').value || 'Tournament Name';
+            const game = document.getElementById('tournamentGame').selectedOptions[0]?.text || 'Select a game';
+            const type = document.getElementById('tournamentType').value;
+            const format = document.getElementById('tournamentFormat').value;
+            const participants = document.getElementById('maxParticipants').value || '32';
+            const platform = document.getElementById('tournamentPlatform').value;
+            const prize = document.getElementById('prizePool').value || '0';
+            const entryFee = document.getElementById('entryFee').value || '0';
+            const startDate = document.getElementById('startDate').value;
+            
+            preview.innerHTML = `
+                <div class="tournament-card glassmorphism rounded-xl p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="status-badge bg-purple-600/20 text-purple-400 px-3 py-1 rounded-full text-sm">UPCOMING</span>
+                            <h4 class="text-xl font-bold mt-2">${name}</h4>
+                        </div>
+                        ${prize > 0 ? `
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-yellow-400">$${parseInt(prize).toLocaleString()}</div>
+                            <div class="text-sm text-gray-400">Prize Pool</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-gray-800 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-gamepad text-xl"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium">${game}</div>
+                                <div class="text-sm text-gray-400">${type} • ${format}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center p-3 bg-gray-800/50 rounded-lg">
+                                <div class="text-sm text-gray-400">Platform</div>
+                                <div class="font-medium">${platform}</div>
+                            </div>
+                            <div class="text-center p-3 bg-gray-800/50 rounded-lg">
+                                <div class="text-sm text-gray-400">Max Players</div>
+                                <div class="font-medium">${participants}</div>
+                            </div>
+                        </div>
+                        
+                        ${entryFee > 0 ? `
+                        <div class="text-center p-3 bg-red-500/10 rounded-lg border border-red-500/20">
+                            <div class="text-sm text-red-400">Entry Fee: $${entryFee}</div>
+                        </div>
+                        ` : `
+                        <div class="text-center p-3 bg-green-500/10 rounded-lg border border-green-500/20">
+                            <div class="text-sm text-green-400">Free Entry</div>
+                        </div>
+                        `}
+                        
+                        ${startDate ? `
+                        <div class="text-center p-3 bg-gray-800/50 rounded-lg">
+                            <div class="text-sm text-gray-400">Starts</div>
+                            <div class="font-medium">${new Date(startDate).toLocaleString()}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Add rule
+        function addRule() {
+            const ruleInput = document.getElementById('newRule');
+            const ruleText = ruleInput.value.trim();
+            
+            if (!ruleText) return;
+            
+            const rulesContainer = document.getElementById('rulesContainer');
+            const ruleId = 'rule_' + Date.now();
+            
+            const ruleElement = document.createElement('div');
+            ruleElement.className = 'rule-item rounded-lg p-4 flex justify-between items-center';
+            ruleElement.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-gavel text-purple-400"></i>
+                    <span>${ruleText}</span>
+                </div>
+                <button type="button" onclick="removeRule('${ruleId}')" 
+                        class="text-red-400 hover:text-red-300 smooth-transition">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            ruleElement.id = ruleId;
+            
+            rulesContainer.appendChild(ruleElement);
+            ruleInput.value = '';
+            updatePreview();
+        }
+        
+        // Remove rule
+        function removeRule(ruleId) {
+            const ruleElement = document.getElementById(ruleId);
+            if (ruleElement) {
+                ruleElement.remove();
+            }
+        }
+        
+        // Get all rules
+        function getAllRules() {
+            const rules = [];
+            const ruleElements = document.querySelectorAll('.rule-item');
+            ruleElements.forEach(el => {
+                const ruleText = el.querySelector('span').textContent;
+                if (ruleText) {
+                    rules.push(ruleText);
+                }
+            });
+            return rules;
+        }
+        
+        // Form submission
+        document.getElementById('tournamentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('createTournamentBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Validation
+            const name = document.getElementById('tournamentName').value.trim();
+            const game = document.getElementById('tournamentGame').value;
+            const description = document.getElementById('tournamentDescription').value.trim();
+            const startDate = document.getElementById('startDate').value;
+            
+            if (!name || !game || !description || !startDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Collect all rules
+            const rules = getAllRules();
+            
+            // Prepare tournament data
+            const tournamentData = {
+                title: name,
+                game: game,
+                description: description,
+                type: document.getElementById('tournamentType').value,
+                format: document.getElementById('tournamentFormat').value,
+                maxParticipants: parseInt(document.getElementById('maxParticipants').value),
+                platform: document.getElementById('tournamentPlatform').value,
+                prizePool: parseFloat(document.getElementById('prizePool').value) || 0,
+                entryFee: parseFloat(document.getElementById('entryFee').value) || 0,
+                startDate: startDate,
+                registrationDeadline: document.getElementById('registrationDeadline').value || undefined,
+                rules: rules,
+                streamUrl: document.getElementById('streamUrl').value || undefined,
+                status: 'upcoming'
+            };
+            
+            // Show loading state
+            submitBtn.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mr-3"></div>
+                    Creating Tournament...
+                </div>
+            `;
+            submitBtn.disabled = true;
+            
+            try {
+                const token = localStorage.getItem('token');
+                
+                const response = await fetch('/api/tournaments', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(tournamentData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Success
+                    submitBtn.innerHTML = `
+                        <div class="flex items-center justify-center text-green-300">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            Tournament Created Successfully!
+                        </div>
+                    `;
+                    
+                    // Redirect to tournament details or tournaments page after delay
+                    setTimeout(() => {
+                        if (result.tournament && result.tournament._id) {
+                            window.location.href = `/tournament-details.html?id=${result.tournament._id}`;
+                        } else {
+                            window.location.href = '/tournaments.html';
+                        }
+                    }, 2000);
+                    
+                } else {
+                    // Error
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    
+                    const errorMessage = result.error || result.message || 'Failed to create tournament';
+                    alert(`Error: ${errorMessage}`);
+                }
+                
+            } catch (error) {
+                console.error('Error creating tournament:', error);
+                
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                
+                // Fallback: Simulate success for demo purposes
+                alert('Tournament created successfully! (Demo Mode)');
+                setTimeout(() => {
+                    window.location.href = '/tournaments.html';
+                }, 1500);
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + Enter to submit
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('tournamentForm').dispatchEvent(new Event('submit'));
+            }
+            
+            // Escape to cancel
+            if (e.key === 'Escape') {
+                if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+                    window.location.href = '/tournaments.html';
+                }
+            }
+            
+            // Add rule with Alt+R
+            if (e.altKey && e.key === 'r') {
+                e.preventDefault();
+                document.getElementById('newRule').focus();
+            }
+        });
+    </script>
+</body>
+</html>

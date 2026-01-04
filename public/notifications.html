@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .notification-item {
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .notification-item.unread {
+            border-left-color: var(--primary);
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), transparent);
+        }
+        
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .notification-success {
+            border-left-color: var(--secondary);
+        }
+        
+        .notification-warning {
+            border-left-color: var(--accent);
+        }
+        
+        .notification-error {
+            border-left-color: #ef4444;
+        }
+        
+        .notification-info {
+            border-left-color: #3b82f6;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notification-success .notification-icon {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+        }
+        
+        .notification-warning .notification-icon {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent);
+        }
+        
+        .notification-error .notification-icon {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .notification-info .notification-icon {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+        
+        .empty-state {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .filter-pill {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-pill.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .notification-time {
+            position: relative;
+        }
+        
+        .notification-time::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+        
+        .unread .notification-time::before {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/friends.html" class="hover:text-purple-400 smooth-transition">Friends</a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">Profile</a>
+                    <div class="relative">
+                        <a href="/notifications.html" class="relative hover:text-purple-400 smooth-transition">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span id="unreadCount" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center"></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="mb-8" data-aos="fade-up">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold mb-2">Notifications</h1>
+                        <p class="text-gray-400">Stay updated with your gaming activity</p>
+                    </div>
+                    <div class="flex space-x-3 mt-4 md:mt-0">
+                        <button onclick="markAllAsRead()" 
+                                class="px-4 py-2 bg-gray-800 rounded-full hover:bg-gray-700 smooth-transition">
+                            <i class="fas fa-check-double mr-2"></i>Mark All Read
+                        </button>
+                        <button onclick="clearAllNotifications()" 
+                                class="px-4 py-2 bg-red-600/20 text-red-400 rounded-full hover:bg-red-600/30 smooth-transition">
+                            <i class="fas fa-trash-alt mr-2"></i>Clear All
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="filterNotifications('all')" 
+                            class="filter-pill px-4 py-2 bg-purple-600 rounded-full text-sm active">
+                        <i class="fas fa-layer-group mr-2"></i>All
+                    </button>
+                    <button onclick="filterNotifications('unread')" 
+                            class="filter-pill px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">
+                        <i class="fas fa-envelope mr-2"></i>Unread
+                    </button>
+                    <button onclick="filterNotifications('system')" 
+                            class="filter-pill px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">
+                        <i class="fas fa-cog mr-2"></i>System
+                    </button>
+                    <button onclick="filterNotifications('social')" 
+                            class="filter-pill px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">
+                        <i class="fas fa-users mr-2"></i>Social
+                    </button>
+                    <button onclick="filterNotifications('game')" 
+                            class="filter-pill px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">
+                        <i class="fas fa-gamepad mr-2"></i>Game
+                    </button>
+                    <button onclick="filterNotifications('tournament')" 
+                            class="filter-pill px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">
+                        <i class="fas fa-trophy mr-2"></i>Tournaments
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Notifications List -->
+            <div data-aos="fade-up" data-aos-delay="100">
+                <div id="notificationsList" class="space-y-3">
+                    <!-- Notifications will be loaded here -->
+                    <div class="text-center py-12">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+                        <p class="text-gray-400">Loading notifications...</p>
+                    </div>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state rounded-2xl p-8 text-center hidden">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-bell-slash text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">No Notifications</h3>
+                    <p class="text-gray-400 mb-6">You're all caught up! Check back later for updates.</p>
+                    <button onclick="loadNotifications()" class="px-6 py-3 bg-gray-800 rounded-full hover:bg-gray-700 smooth-transition">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-8" id="loadMoreContainer">
+                    <button onclick="loadMoreNotifications()" id="loadMoreBtn"
+                            class="px-6 py-3 bg-gray-800 rounded-full hover:bg-gray-700 smooth-transition hidden">
+                        <i class="fas fa-arrow-down mr-2"></i>Load More
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Notification Settings -->
+            <div class="mt-12 pt-12 border-t border-gray-800" data-aos="fade-up">
+                <h2 class="text-2xl font-bold mb-6">Notification Settings</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-800/50 rounded-2xl p-6">
+                        <h3 class="text-xl font-bold mb-4">Push Notifications</h3>
+                        <div class="space-y-4">
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Friend Requests</span>
+                                <input type="checkbox" id="pushFriendRequests" checked class="toggle-checkbox">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Game Invites</span>
+                                <input type="checkbox" id="pushGameInvites" checked class="toggle-checkbox">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Tournament Updates</span>
+                                <input type="checkbox" id="pushTournamentUpdates" checked class="toggle-checkbox">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Clan Activity</span>
+                                <input type="checkbox" id="pushClanActivity" checked class="toggle-checkbox">
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800/50 rounded-2xl p-6">
+                        <h3 class="text-xl font-bold mb-4">Email Notifications</h3>
+                        <div class="space-y-4">
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Weekly Digest</span>
+                                <input type="checkbox" id="emailWeeklyDigest" checked class="toggle-checkbox">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Tournament Results</span>
+                                <input type="checkbox" id="emailTournamentResults" class="toggle-checkbox">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Game Updates</span>
+                                <input type="checkbox" id="emailGameUpdates" checked class="toggle-checkbox">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <span>Promotional Offers</span>
+                                <input type="checkbox" id="emailPromotional" class="toggle-checkbox">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <button onclick="saveNotificationSettings()" 
+                            class="px-6 py-3 gradient-bg rounded-full font-bold hover-lift smooth-transition">
+                        <i class="fas fa-save mr-2"></i>Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let notifications = [];
+        let currentFilter = 'all';
+        let currentPage = 1;
+        const notificationsPerPage = 15;
+        let hasMore = true;
+        
+        // Load notifications on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await checkAuth();
+            await loadNotifications();
+            await loadNotificationSettings();
+            updateUnreadCount();
+        });
+        
+        // Check authentication
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html?redirect=/notifications.html';
+                return;
+            }
+        }
+        
+        // Load notifications
+        async function loadNotifications(page = 1) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`/api/notifications?page=${page}&limit=${notificationsPerPage}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    notifications = data.notifications || [];
+                    
+                    if (page === 1) {
+                        renderNotifications();
+                    } else {
+                        appendNotifications();
+                    }
+                    
+                    hasMore = data.hasMore || false;
+                    updateLoadMoreButton();
+                    
+                } else if (response.status === 401) {
+                    window.location.href = '/login.html';
+                }
+                
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                showErrorState();
+            }
+        }
+        
+        // Render notifications
+        function renderNotifications() {
+            const container = document.getElementById('notificationsList');
+            const emptyState = document.getElementById('emptyState');
+            
+            const filteredNotifications = filterNotificationsByType(notifications);
+            
+            if (filteredNotifications.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            
+            container.innerHTML = filteredNotifications.map(notification => `
+                <div class="notification-item ${notification.type || 'info'} ${notification.read ? '' : 'unread'} rounded-lg p-4 cursor-pointer"
+                     onclick="handleNotificationClick('${notification._id}')">
+                    <div class="flex items-start space-x-4">
+                        <div class="notification-icon">
+                            <i class="${getNotificationIcon(notification.type, notification.category)}"></i>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold">${notification.title}</h4>
+                                <div class="flex items-center space-x-3">
+                                    <span class="notification-time text-xs text-gray-400">
+                                        ${formatTimeAgo(notification.createdAt)}
+                                    </span>
+                                    ${!notification.read ? `
+                                        <button onclick="event.stopPropagation(); markAsRead('${notification._id}')" 
+                                                class="text-xs text-purple-400 hover:text-purple-300">
+                                            Mark read
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-3">${notification.message}</p>
+                            
+                            ${notification.action ? `
+                                <div class="flex space-x-3">
+                                    ${notification.action.type === 'link' ? `
+                                        <a href="${notification.action.url}" 
+                                           class="px-4 py-2 bg-purple-600/30 text-purple-400 rounded-full text-sm hover:bg-purple-600/50"
+                                           onclick="event.stopPropagation();">
+                                            ${notification.action.label || 'View'}
+                                        </a>
+                                    ` : ''}
+                                    
+                                    ${notification.action.type === 'button' ? `
+                                        <button onclick="event.stopPropagation(); handleNotificationAction('${notification._id}')"
+                                                class="px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">
+                                            ${notification.action.label}
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                            
+                            ${notification.meta ? `
+                                <div class="mt-3 pt-3 border-t border-gray-800">
+                                    <div class="flex items-center space-x-4 text-sm text-gray-400">
+                                        ${notification.meta.game ? `
+                                            <span><i class="fas fa-gamepad mr-1"></i> ${notification.meta.game}</span>
+                                        ` : ''}
+                                        ${notification.meta.clan ? `
+                                            <span><i class="fas fa-users mr-1"></i> ${notification.meta.clan}</span>
+                                        ` : ''}
+                                        ${notification.meta.tournament ? `
+                                            <span><i class="fas fa-trophy mr-1"></i> ${notification.meta.tournament}</span>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateUnreadCount();
+        }
+        
+        // Append more notifications
+        function appendNotifications() {
+            const container = document.getElementById('notificationsList');
+            const filteredNotifications = filterNotificationsByType(notifications);
+            
+            filteredNotifications.forEach(notification => {
+                const notificationElement = document.createElement('div');
+                notificationElement.className = `notification-item ${notification.type || 'info'} ${notification.read ? '' : 'unread'} rounded-lg p-4 cursor-pointer`;
+                notificationElement.setAttribute('onclick', `handleNotificationClick('${notification._id}')`);
+                notificationElement.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <div class="notification-icon">
+                            <i class="${getNotificationIcon(notification.type, notification.category)}"></i>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold">${notification.title}</h4>
+                                <div class="flex items-center space-x-3">
+                                    <span class="notification-time text-xs text-gray-400">
+                                        ${formatTimeAgo(notification.createdAt)}
+                                    </span>
+                                    ${!notification.read ? `
+                                        <button onclick="event.stopPropagation(); markAsRead('${notification._id}')" 
+                                                class="text-xs text-purple-400 hover:text-purple-300">
+                                            Mark read
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-3">${notification.message}</p>
+                            
+                            ${notification.action ? `
+                                <div class="flex space-x-3">
+                                    ${notification.action.type === 'link' ? `
+                                        <a href="${notification.action.url}" 
+                                           class="px-4 py-2 bg-purple-600/30 text-purple-400 rounded-full text-sm hover:bg-purple-600/50"
+                                           onclick="event.stopPropagation();">
+                                            ${notification.action.label || 'View'}
+                                        </a>
+                                    ` : ''}
+                                    
+                                    ${notification.action.type === 'button' ? `
+                                        <button onclick="event.stopPropagation(); handleNotificationAction('${notification._id}')"
+                                                class="px-4 py-2 bg-gray-800 rounded-full text-sm hover:bg-gray-700">
+                                            ${notification.action.label}
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(notificationElement);
+            });
+            
+            updateUnreadCount();
+        }
+        
+        // Filter notifications by type
+        function filterNotificationsByType(notificationsList) {
+            if (currentFilter === 'all') return notificationsList;
+            if (currentFilter === 'unread') return notificationsList.filter(n => !n.read);
+            return notificationsList.filter(n => n.category === currentFilter);
+        }
+        
+        // Get notification icon
+        function getNotificationIcon(type, category) {
+            const icons = {
+                'success': 'fas fa-check-circle',
+                'warning': 'fas fa-exclamation-triangle',
+                'error': 'fas fa-times-circle',
+                'info': 'fas fa-info-circle',
+                
+                'system': 'fas fa-cog',
+                'social': 'fas fa-users',
+                'game': 'fas fa-gamepad',
+                'tournament': 'fas fa-trophy',
+                'clan': 'fas fa-flag',
+                'friend': 'fas fa-user-friends'
+            };
+            
+            return icons[category] || icons[type] || 'fas fa-bell';
+        }
+        
+        // Format time ago
+        function formatTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString();
+        }
+        
+        // Handle notification click
+        async function handleNotificationClick(notificationId) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                // Mark as read
+                await fetch(`/api/notifications/${notificationId}/read`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                // Reload notifications
+                await loadNotifications(currentPage);
+                
+            } catch (error) {
+                console.error('Error handling notification click:', error);
+            }
+        }
+        
+        // Mark as read
+        async function markAsRead(notificationId) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                await fetch(`/api/notifications/${notificationId}/read`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                await loadNotifications(currentPage);
+                
+            } catch (error) {
+                console.error('Error marking as read:', error);
+            }
+        }
+        
+        // Mark all as read
+        async function markAllAsRead() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            if (confirm('Mark all notifications as read?')) {
+                try {
+                    await fetch('/api/notifications/read-all', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    await loadNotifications(currentPage);
+                    alert('All notifications marked as read!');
+                    
+                } catch (error) {
+                    console.error('Error marking all as read:', error);
+                    alert('Failed to mark all as read');
+                }
+            }
+        }
+        
+        // Clear all notifications
+        async function clearAllNotifications() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            if (confirm('Are you sure you want to clear all notifications?')) {
+                try {
+                    await fetch('/api/notifications', {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    notifications = [];
+                    renderNotifications();
+                    alert('All notifications cleared!');
+                    
+                } catch (error) {
+                    console.error('Error clearing notifications:', error);
+                    alert('Failed to clear notifications');
+                }
+            }
+        }
+        
+        // Handle notification action
+        async function handleNotificationAction(notificationId) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`/api/notifications/${notificationId}/action`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    if (result.redirect) {
+                        window.location.href = result.redirect;
+                    } else if (result.message) {
+                        alert(result.message);
+                        await loadNotifications(currentPage);
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error handling notification action:', error);
+            }
+        }
+        
+        // Filter notifications
+        function filterNotifications(filter) {
+            currentFilter = filter;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('bg-gray-800', 'hover:bg-gray-700');
+            });
+            
+            const activeBtn = document.querySelector(`.filter-pill:nth-child(${getFilterIndex(filter)})`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+            }
+            
+            renderNotifications();
+        }
+        
+        // Get filter index
+        function getFilterIndex(filter) {
+            const filters = ['all', 'unread', 'system', 'social', 'game', 'tournament'];
+            return filters.indexOf(filter) + 1;
+        }
+        
+        // Load more notifications
+        function loadMoreNotifications() {
+            currentPage++;
+            loadNotifications(currentPage);
+        }
+        
+        // Update load more button
+        function updateLoadMoreButton() {
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const container = document.getElementById('loadMoreContainer');
+            
+            if (hasMore) {
+                loadMoreBtn.classList.remove('hidden');
+                container.classList.remove('hidden');
+            } else {
+                loadMoreBtn.classList.add('hidden');
+                container.classList.add('hidden');
+            }
+        }
+        
+        // Update unread count
+        function updateUnreadCount() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('unreadCount');
+            
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+        
+        // Load notification settings
+        async function loadNotificationSettings() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch('/api/notification-settings', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const settings = await response.json();
+                    
+                    // Update checkboxes
+                    Object.keys(settings).forEach(key => {
+                        const checkbox = document.getElementById(key);
+                        if (checkbox) {
+                            checkbox.checked = settings[key];
+                        }
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Error loading notification settings:', error);
+            }
+        }
+        
+        // Save notification settings
+        async function saveNotificationSettings() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            const settings = {
+                pushFriendRequests: document.getElementById('pushFriendRequests').checked,
+                pushGameInvites: document.getElementById('pushGameInvites').checked,
+                pushTournamentUpdates: document.getElementById('pushTournamentUpdates').checked,
+                pushClanActivity: document.getElementById('pushClanActivity').checked,
+                emailWeeklyDigest: document.getElementById('emailWeeklyDigest').checked,
+                emailTournamentResults: document.getElementById('emailTournamentResults').checked,
+                emailGameUpdates: document.getElementById('emailGameUpdates').checked,
+                emailPromotional: document.getElementById('emailPromotional').checked
+            };
+            
+            try {
+                const response = await fetch('/api/notification-settings', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(settings)
+                });
+                
+                if (response.ok) {
+                    alert('Notification settings saved successfully!');
+                } else {
+                    alert('Failed to save settings');
+                }
+                
+            } catch (error) {
+                console.error('Error saving notification settings:', error);
+                alert('Failed to save settings');
+            }
+        }
+        
+        // Show error state
+        function showErrorState() {
+            const container = document.getElementById('notificationsList');
+            container.innerHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Failed to Load Notifications</h3>
+                    <p class="text-gray-400 mb-6">Please try again later</p>
+                    <button onclick="loadNotifications()" class="px-6 py-3 bg-gray-800 rounded-full hover:bg-gray-700">
+                        <i class="fas fa-sync-alt mr-2"></i>Retry
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Toggle checkbox styling
+        document.querySelectorAll('.toggle-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    this.parentElement.classList.add('text-green-400');
+                } else {
+                    this.parentElement.classList.remove('text-green-400');
+                }
+            });
+            
+            // Initialize styling
+            if (checkbox.checked) {
+                checkbox.parentElement.classList.add('text-green-400');
+            }
+        });
+    </script>
+</body>
+</html>

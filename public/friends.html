@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .friend-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .friend-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        .online-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #1f2937;
+        }
+        
+        .online-status.online {
+            background-color: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+        
+        .online-status.away {
+            background-color: #f59e0b;
+            box-shadow: 0 0 10px #f59e0b;
+        }
+        
+        .online-status.busy {
+            background-color: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+        }
+        
+        .online-status.offline {
+            background-color: #6b7280;
+        }
+        
+        .playing-status {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .friend-request-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            border-radius: 18px;
+            padding: 12px 16px;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message-bubble.sent {
+            background: var(--primary);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message-bubble.received {
+            background: rgba(255, 255, 255, 0.1);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.6; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .empty-state {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/friends.html" class="text-purple-400 font-medium">Friends</a>
+                    <a href="/clans.html" class="hover:text-purple-400 smooth-transition">Clans</a>
+                    <a href="/notifications.html" class="hover:text-purple-400 smooth-transition">
+                        <i class="fas fa-bell"></i>
+                    </a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="mb-8" data-aos="fade-up">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold mb-2">Friends</h1>
+                        <p class="text-gray-400">Connect and play with your gaming friends</p>
+                    </div>
+                    <div class="flex space-x-3 mt-4 md:mt-0">
+                        <button onclick="openAddFriendModal()" 
+                                class="px-6 py-3 gradient-bg rounded-full font-bold hover-lift smooth-transition">
+                            <i class="fas fa-user-plus mr-2"></i>Add Friend
+                        </button>
+                        <button onclick="createGroup()" 
+                                class="px-6 py-3 bg-gray-800 rounded-full font-bold hover:bg-gray-700 smooth-transition">
+                            <i class="fas fa-users mr-2"></i>Create Group
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gray-800/50 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-bold" id="totalFriends">0</div>
+                        <div class="text-sm text-gray-400">Total Friends</div>
+                    </div>
+                    <div class="bg-gray-800/50 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-bold" id="onlineFriends">0</div>
+                        <div class="text-sm text-gray-400">Online Now</div>
+                    </div>
+                    <div class="bg-gray-800/50 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-bold" id="playingNow">0</div>
+                        <div class="text-sm text-gray-400">Playing Now</div>
+                    </div>
+                    <div class="bg-gray-800/50 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-bold" id="pendingRequests">0</div>
+                        <div class="text-sm text-gray-400">Pending Requests</div>
+                    </div>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="flex space-x-8 border-b border-gray-700 mb-6">
+                    <button onclick="switchTab('all')" class="tab-button py-3 font-medium active" data-tab="all">
+                        <i class="fas fa-user-friends mr-2"></i>All Friends
+                    </button>
+                    <button onclick="switchTab('online')" class="tab-button py-3 font-medium" data-tab="online">
+                        <i class="fas fa-wifi mr-2"></i>Online
+                    </button>
+                    <button onclick="switchTab('playing')" class="tab-button py-3 font-medium" data-tab="playing">
+                        <i class="fas fa-gamepad mr-2"></i>Playing Now
+                    </button>
+                    <button onclick="switchTab('requests')" class="tab-button py-3 font-medium" data-tab="requests">
+                        <i class="fas fa-user-clock mr-2"></i>Requests
+                        <span id="requestsBadge" class="ml-2 text-xs bg-red-500 rounded-full px-2 py-1 hidden">0</span>
+                    </button>
+                    <button onclick="switchTab('groups')" class="tab-button py-3 font-medium" data-tab="groups">
+                        <i class="fas fa-users mr-2"></i>Groups
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Friends List -->
+                <div class="lg:col-span-2">
+                    <div id="tabContent">
+                        <!-- Content will be loaded here -->
+                        <div class="text-center py-12">
+                            <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+                            <p class="text-gray-400">Loading friends...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Sidebar -->
+                <div class="space-y-6">
+                    <!-- Quick Actions -->
+                    <div class="bg-gray-800/50 rounded-2xl p-6" data-aos="fade-left">
+                        <h3 class="text-xl font-bold mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button onclick="inviteToGame()" class="w-full flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 smooth-transition">
+                                <div class="flex items-center">
+                                    <i class="fas fa-gamepad mr-3 text-purple-400"></i>
+                                    <span>Invite to Game</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </button>
+                            <button onclick="startVoiceChat()" class="w-full flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 smooth-transition">
+                                <div class="flex items-center">
+                                    <i class="fas fa-phone-alt mr-3 text-green-400"></i>
+                                    <span>Start Voice Chat</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </button>
+                            <button onclick="createEvent()" class="w-full flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 smooth-transition">
+                                <div class="flex items-center">
+                                    <i class="fas fa-calendar-alt mr-3 text-yellow-400"></i>
+                                    <span>Create Gaming Event</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </button>
+                            <button onclick="viewActivity()" class="w-full flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700 smooth-transition">
+                                <div class="flex items-center">
+                                    <i class="fas fa-chart-line mr-3 text-blue-400"></i>
+                                    <span>View Activity Feed</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="bg-gray-800/50 rounded-2xl p-6" data-aos="fade-left" data-aos-delay="100">
+                        <h3 class="text-xl font-bold mb-4">Recent Activity</h3>
+                        <div id="recentActivity" class="space-y-3">
+                            <!-- Activity will be loaded here -->
+                            <div class="text-center py-4 text-gray-400">
+                                <p>No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Suggested Friends -->
+                    <div class="bg-gray-800/50 rounded-2xl p-6" data-aos="fade-left" data-aos-delay="200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold">Suggested Friends</h3>
+                            <button onclick="refreshSuggestions()" class="text-sm text-purple-400 hover:text-purple-300">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                        <div id="suggestedFriends" class="space-y-3">
+                            <!-- Suggestions will be loaded here -->
+                            <div class="text-center py-4 text-gray-400">
+                                <p>No suggestions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Modal -->
+            <div id="chatModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+                <div class="bg-gray-800 rounded-2xl w-full max-w-2xl h-[80vh] flex flex-col">
+                    <!-- Chat Header -->
+                    <div class="flex items-center justify-between p-4 border-b border-gray-700">
+                        <div class="flex items-center space-x-3">
+                            <img id="chatFriendAvatar" src="" alt="Avatar" class="w-10 h-10 rounded-full">
+                            <div>
+                                <h4 id="chatFriendName" class="font-bold"></h4>
+                                <div class="flex items-center space-x-2">
+                                    <div id="chatFriendStatus" class="online-status offline"></div>
+                                    <span id="chatFriendGame" class="text-sm text-gray-400"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="startVoiceCall()" class="p-2 hover:bg-gray-700 rounded-lg">
+                                <i class="fas fa-phone-alt"></i>
+                            </button>
+                            <button onclick="startVideoCall()" class="p-2 hover:bg-gray-700 rounded-lg">
+                                <i class="fas fa-video"></i>
+                            </button>
+                            <button onclick="closeChatModal()" class="p-2 hover:bg-gray-700 rounded-lg">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Messages -->
+                    <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                        <!-- Messages will be loaded here -->
+                        <div class="text-center py-8 text-gray-400">
+                            <p>Start a conversation!</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Typing Indicator -->
+                    <div id="typingIndicator" class="hidden px-4 py-2">
+                        <div class="typing-indicator">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <div class="p-4 border-t border-gray-700">
+                        <form id="chatForm" class="flex space-x-3">
+                            <input type="text" id="chatInput" placeholder="Type a message..."
+                                   class="flex-1 bg-gray-700 rounded-full px-6 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <button type="button" onclick="sendAttachment()" class="p-3 hover:bg-gray-700 rounded-full">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <button type="submit" class="p-3 gradient-bg rounded-full hover-lift">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Friend Modal -->
+            <div id="addFriendModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+                <div class="bg-gray-800 rounded-2xl w-full max-w-md">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold">Add Friend</h3>
+                            <button onclick="closeAddFriendModal()" class="text-2xl text-gray-400 hover:text-white">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <form id="addFriendForm" class="space-y-6">
+                            <div>
+                                <label class="block text-gray-300 mb-2">Username or Email</label>
+                                <input type="text" id="friendIdentifier" required
+                                       placeholder="Enter username or email"
+                                       class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-300 mb-2">Message (Optional)</label>
+                                <textarea id="friendRequestMessage" rows="3"
+                                          placeholder="Add a personal message..."
+                                          class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                            </div>
+                            
+                            <div class="flex space-x-4 pt-4">
+                                <button type="button" onclick="closeAddFriendModal()" 
+                                        class="flex-1 py-3 bg-gray-700 rounded-lg font-bold hover:bg-gray-600 smooth-transition">
+                                    Cancel
+                                </button>
+                                <button type="submit" id="sendRequestBtn"
+                                        class="flex-1 gradient-bg text-white py-3 rounded-lg font-bold hover-lift smooth-transition">
+                                    Send Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let friends = [];
+        let pendingRequests = [];
+        let groups = [];
+        let currentTab = 'all';
+        let currentChatFriend = null;
+        let chatSocket = null;
+        
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await checkAuth();
+            await loadFriendsData();
+            updateStats();
+            switchTab('all');
+            loadRecentActivity();
+            loadSuggestedFriends();
+        });
+        
+        // Check authentication
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html?redirect=/friends.html';
+                return;
+            }
+        }
+        
+        // Load friends data
+        async function loadFriendsData() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                // Load friends
+                const friendsRes = await fetch('/api/friends', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (friendsRes.ok) {
+                    const data = await friendsRes.json();
+                    friends = data.friends || [];
+                }
+                
+                // Load pending requests
+                const requestsRes = await fetch('/api/friends/requests', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (requestsRes.ok) {
+                    const data = await requestsRes.json();
+                    pendingRequests = data.requests || [];
+                }
+                
+                // Load groups
+                const groupsRes = await fetch('/api/friends/groups', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (groupsRes.ok) {
+                    const data = await groupsRes.json();
+                    groups = data.groups || [];
+                }
+                
+            } catch (error) {
+                console.error('Error loading friends data:', error);
+            }
+        }
+        
+        // Update stats
+        function updateStats() {
+            const onlineFriends = friends.filter(f => f.status === 'online').length;
+            const playingFriends = friends.filter(f => f.playingGame).length;
+            
+            document.getElementById('totalFriends').textContent = friends.length;
+            document.getElementById('onlineFriends').textContent = onlineFriends;
+            document.getElementById('playingNow').textContent = playingFriends;
+            document.getElementById('pendingRequests').textContent = pendingRequests.length;
+            
+            // Update requests badge
+            const badge = document.getElementById('requestsBadge');
+            if (pendingRequests.length > 0) {
+                badge.textContent = pendingRequests.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+        
+        // Switch tab
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-gray-400');
+            });
+            
+            const activeBtn = document.querySelector(`[data-tab="${tab}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.classList.remove('text-gray-400');
+            }
+            
+            // Load tab content
+            loadTabContent();
+        }
+        
+        // Load tab content
+        function loadTabContent() {
+            const container = document.getElementById('tabContent');
+            
+            switch (currentTab) {
+                case 'all':
+                    renderAllFriends();
+                    break;
+                case 'online':
+                    renderOnlineFriends();
+                    break;
+                case 'playing':
+                    renderPlayingFriends();
+                    break;
+                case 'requests':
+                    renderFriendRequests();
+                    break;
+                case 'groups':
+                    renderGroups();
+                    break;
+            }
+        }
+        
+        // Render all friends
+        function renderAllFriends() {
+            const container = document.getElementById('tabContent');
+            
+            if (friends.length === 0) {
+                showEmptyState(container, 'No Friends', 'Add friends to start playing together!', 'fas fa-user-friends');
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${friends.map(friend => `
+                        <div class="friend-card rounded-2xl p-6 cursor-pointer" onclick="openChat('${friend._id}')">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative">
+                                        <img src="${friend.avatar || 'https://via.placeholder.com/150'}" 
+                                             alt="${friend.username}" 
+                                             class="w-16 h-16 rounded-full">
+                                        <div class="online-status ${friend.status || 'offline'} absolute bottom-0 right-0"></div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg">${friend.username}</h4>
+                                        <p class="text-sm text-gray-400">Level ${friend.level || 1}</p>
+                                        ${friend.playingGame ? `
+                                            <div class="mt-2">
+                                                <span class="playing-status text-xs px-2 py-1 rounded-full">
+                                                    <i class="fas fa-gamepad mr-1"></i> ${friend.playingGame}
+                                                </span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="event.stopPropagation(); inviteToPlay('${friend._id}')" 
+                                            class="p-2 hover:bg-gray-700 rounded-full">
+                                        <i class="fas fa-gamepad"></i>
+                                    </button>
+                                    <button onclick="event.stopPropagation(); removeFriend('${friend._id}')" 
+                                            class="p-2 hover:bg-red-600/20 text-red-400 rounded-full">
+                                        <i class="fas fa-user-minus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Last Online</span>
+                                    <span>${formatLastSeen(friend.lastSeen)}</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Win Rate</span>
+                                    <span class="text-green-400">${friend.winRate || 0}%</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Common Games</span>
+                                    <span>${friend.commonGames || 0}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 flex space-x-3">
+                                <button onclick="event.stopPropagation(); startVoiceCall('${friend._id}')" 
+                                        class="flex-1 py-2 bg-gray-800 rounded-lg hover:bg-gray-700">
+                                    <i class="fas fa-phone-alt mr-2"></i>Call
+                                </button>
+                                <button onclick="event.stopPropagation(); viewProfile('${friend._id}')" 
+                                        class="flex-1 py-2 bg-purple-600/30 text-purple-400 rounded-lg hover:bg-purple-600/50">
+                                    <i class="fas fa-user mr-2"></i>Profile
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Render online friends
+        function renderOnlineFriends() {
+            const container = document.getElementById('tabContent');
+            const onlineFriends = friends.filter(f => f.status === 'online');
+            
+            if (onlineFriends.length === 0) {
+                showEmptyState(container, 'No Friends Online', 'Your friends are offline or busy', 'fas fa-wifi');
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${onlineFriends.map(friend => `
+                        <div class="friend-card rounded-2xl p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative">
+                                        <img src="${friend.avatar}" alt="${friend.username}" 
+                                             class="w-16 h-16 rounded-full">
+                                        <div class="online-status online absolute bottom-0 right-0"></div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg">${friend.username}</h4>
+                                        <p class="text-sm text-gray-400">${friend.statusMessage || 'Online'}</p>
+                                        ${friend.playingGame ? `
+                                            <div class="mt-2">
+                                                <span class="playing-status text-xs px-2 py-1 rounded-full">
+                                                    <i class="fas fa-gamepad mr-1"></i> ${friend.playingGame}
+                                                </span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="inviteToPlay('${friend._id}')" 
+                                            class="p-2 hover:bg-gray-700 rounded-full">
+                                        <i class="fas fa-gamepad"></i>
+                                    </button>
+                                    <button onclick="openChat('${friend._id}')" 
+                                            class="p-2 hover:bg-gray-700 rounded-full">
+                                        <i class="fas fa-comment"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button onclick="joinGame('${friend._id}')" 
+                                    class="w-full py-3 gradient-bg rounded-lg font-bold hover-lift smooth-transition">
+                                <i class="fas fa-play mr-2"></i>Join Game
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Render playing friends
+        function renderPlayingFriends() {
+            const container = document.getElementById('tabContent');
+            const playingFriends = friends.filter(f => f.playingGame);
+            
+            if (playingFriends.length === 0) {
+                showEmptyState(container, 'No Friends Playing', 'None of your friends are playing right now', 'fas fa-gamepad');
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="space-y-4">
+                    ${playingFriends.map(friend => `
+                        <div class="friend-card rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-4">
+                                    <img src="${friend.avatar}" alt="${friend.username}" 
+                                         class="w-14 h-14 rounded-full">
+                                    <div>
+                                        <h4 class="font-bold">${friend.username}</h4>
+                                        <div class="flex items-center space-x-3">
+                                            <div class="online-status online"></div>
+                                            <span class="text-sm text-gray-400">${friend.statusMessage || 'Online'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="spectateGame('${friend._id}')" 
+                                        class="px-4 py-2 bg-purple-600/30 text-purple-400 rounded-full hover:bg-purple-600/50">
+                                    <i class="fas fa-eye mr-2"></i>Spectate
+                                </button>
+                            </div>
+                            
+                            <div class="bg-gray-800/50 rounded-lg p-4">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-12 h-12 rounded-lg overflow-hidden">
+                                        <img src="${friend.gameCover || 'https://via.placeholder.com/150'}" 
+                                             alt="${friend.playingGame}" class="w-full h-full object-cover">
+                                    </div>
+                                    <div>
+                                        <h5 class="font-bold">${friend.playingGame}</h5>
+                                        <p class="text-sm text-gray-400">Playing for ${friend.playTime || 0}m</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex space-x-3">
+                                    <button onclick="joinGame('${friend._id}')" 
+                                            class="flex-1 py-2 bg-green-600/20 text-green-400 rounded-lg hover:bg-green-600/30">
+                                        <i class="fas fa-sign-in-alt mr-2"></i>Join
+                                    </button>
+                                    <button onclick="sendMessage('${friend._id}')" 
+                                            class="flex-1 py-2 bg-gray-700 rounded-lg hover:bg-gray-600">
+                                        <i class="fas fa-comment mr-2"></i>Message
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Render friend requests
+        function renderFriendRequests() {
+            const container = document.getElementById('tabContent');
+            
+            if (pendingRequests.length === 0) {
+                showEmptyState(container, 'No Pending Requests', 'You have no friend requests at the moment', 'fas fa-user-clock');
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="space-y-4">
+                    ${pendingRequests.map(request => `
+                        <div class="friend-request-card rounded-2xl p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-4">
+                                    <img src="${request.from.avatar}" alt="${request.from.username}" 
+                                         class="w-16 h-16 rounded-full">
+                                    <div>
+                                        <h4 class="font-bold text-lg">${request.from.username}</h4>
+                                        <p class="text-sm text-gray-400">Level ${request.from.level || 1}</p>
+                                        ${request.message ? `
+                                            <p class="mt-2 text-gray-300">"${request.message}"</p>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                <span class="text-sm text-gray-400">
+                                    ${formatTimeAgo(request.createdAt)}
+                                </span>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button onclick="acceptFriendRequest('${request._id}')" 
+                                        class="flex-1 py-3 gradient-bg rounded-lg font-bold hover-lift smooth-transition">
+                                    <i class="fas fa-check mr-2"></i>Accept
+                                </button>
+                                <button onclick="declineFriendRequest('${request._id}')" 
+                                        class="flex-1 py-3 bg-gray-800 rounded-lg font-bold hover:bg-gray-700 smooth-transition">
+                                    <i class="fas fa-times mr-2"></i>Decline
+                                </button>
+                                <button onclick="viewProfile('${request.from._id}')" 
+                                        class="px-4 py-3 bg-gray-700/50 rounded-lg hover:bg-gray-700">
+                                    <i class="fas fa-user"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Render groups
+        function renderGroups() {
+            const container = document.getElementById('tabContent');
+            
+            if (groups.length === 0) {
+                showEmptyState(container, 'No Groups', 'Create a group to chat and play with multiple friends', 'fas fa-users');
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${groups.map(group => `
+                        <div class="friend-card rounded-2xl p-6 cursor-pointer" onclick="openGroupChat('${group._id}')">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="relative">
+                                        <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center">
+                                            <i class="fas fa-users text-2xl text-white"></i>
+                                        </div>
+                                        <div class="absolute -bottom-1 -right-1 bg-green-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center">
+                                            ${group.members?.length || 0}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg">${group.name}</h4>
+                                        <p class="text-sm text-gray-400">${group.description || 'Group chat'}</p>
+                                    </div>
+                                </div>
+                                <button onclick="event.stopPropagation(); manageGroup('${group._id}')" 
+                                        class="p-2 hover:bg-gray-700 rounded-full">
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="text-sm text-gray-400 mb-2">Recent Activity:</div>
+                                <p class="text-sm">${group.lastMessage || 'No messages yet'}</p>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button onclick="event.stopPropagation(); startGroupVoice('${group._id}')" 
+                                        class="flex-1 py-2 bg-gray-800 rounded-lg hover:bg-gray-700">
+                                    <i class="fas fa-phone-alt mr-2"></i>Voice
+                                </button>
+                                <button onclick="event.stopPropagation(); inviteToGroup('${group._id}')" 
+                                        class="flex-1 py-2 bg-purple-600/30 text-purple-400 rounded-lg hover:bg-purple-600/50">
+                                    <i class="fas fa-user-plus mr-2"></i>Invite
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                    
+                    <div class="empty-state rounded-2xl p-8 text-center cursor-pointer hover:bg-gray-800/50" onclick="createGroup()">
+                        <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-plus text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Create New Group</h3>
+                        <p class="text-gray-400">Create a group to play with multiple friends</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Show empty state
+        function showEmptyState(container, title, message, icon) {
+            container.innerHTML = `
+                <div class="empty-state rounded-2xl p-12 text-center">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="${icon} text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">${title}</h3>
+                    <p class="text-gray-400 mb-6">${message}</p>
+                    ${currentTab === 'all' ? `
+                        <button onclick="openAddFriendModal()" 
+                                class="px-6 py-3 gradient-bg rounded-full font-bold hover-lift smooth-transition">
+                            <i class="fas fa-user-plus mr-2"></i>Add Friends
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        // Format last seen
+        function formatLastSeen(timestamp) {
+            if (!timestamp) return 'Never';
+            
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString();
+        }
+        
+        // Format time ago
+        function formatTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString();
+        }
+        
+        // Load recent activity
+        async function loadRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            
+            // Mock data - in production, fetch from API
+            const activities = [
+                { user: 'ProGamer', action: 'started playing Valorant', time: '10m ago' },
+                { user: 'Shadow', action: 'reached level 50', time: '1h ago' },
+                { user: 'Ninja', action: 'won a tournament', time: '2h ago' },
+                { user: 'Beast', action: 'joined your clan', time: '1d ago' }
+            ];
+            
+            container.innerHTML = activities.map(activity => `
+                <div class="flex items-start space-x-3">
+                    <div class="w-10 h-10 bg-purple-600/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-gamepad text-purple-400"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm">
+                            <span class="font-bold">${activity.user}</span> ${activity.action}
+                        </p>
+                        <p class="text-xs text-gray-400">${activity.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Load suggested friends
+        async function loadSuggestedFriends() {
+            const container = document.getElementById('suggestedFriends');
+            
+            // Mock data - in production, fetch from API
+            const suggestions = [
+                { username: 'GameMaster', level: 45, commonGames: 3, avatar: 'https://via.placeholder.com/150' },
+                { username: 'CyberNinja', level: 32, commonGames: 2, avatar: 'https://via.placeholder.com/150' },
+                { username: 'PixelWarrior', level: 28, commonGames: 4, avatar: 'https://via.placeholder.com/150' }
+            ];
+            
+            container.innerHTML = suggestions.map(friend => `
+                <div class="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <img src="${friend.avatar}" alt="${friend.username}" class="w-10 h-10 rounded-full">
+                        <div>
+                            <h4 class="font-bold text-sm">${friend.username}</h4>
+                            <p class="text-xs text-gray-400">Level ${friend.level}</p>
+                        </div>
+                    </div>
+                    <button onclick="sendFriendRequest('${friend.username}')" 
+                            class="text-xs px-3 py-1 bg-purple-600/30 text-purple-400 rounded-full hover:bg-purple-600/50">
+                        Add
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // Open add friend modal
+        function openAddFriendModal() {
+            document.getElementById('addFriendModal').classList.remove('hidden');
+        }
+        
+        function closeAddFriendModal() {
+            document.getElementById('addFriendModal').classList.add('hidden');
+            document.getElementById('addFriendForm').reset();
+        }
+        
+        // Send friend request
+        document.getElementById('addFriendForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            const submitBtn = document.getElementById('sendRequestBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>';
+            submitBtn.disabled = true;
+            
+            try {
+                const requestData = {
+                    identifier: document.getElementById('friendIdentifier').value,
+                    message: document.getElementById('friendRequestMessage').value
+                };
+                
+                const response = await fetch('/api/friends/requests', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (response.ok) {
+                    alert('Friend request sent!');
+                    closeAddFriendModal();
+                    await loadFriendsData();
+                    updateStats();
+                    if (currentTab === 'requests') {
+                        renderFriendRequests();
+                    }
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Failed to send friend request');
+                }
+                
+            } catch (error) {
+                console.error('Error sending friend request:', error);
+                alert('Failed to send friend request');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Send friend request to suggested friend
+        async function sendFriendRequest(username) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch('/api/friends/requests', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ identifier: username })
+                });
+                
+                if (response.ok) {
+                    alert(`Friend request sent to ${username}!`);
+                    loadSuggestedFriends();
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Failed to send friend request');
+                }
+                
+            } catch (error) {
+                console.error('Error sending friend request:', error);
+                alert('Failed to send friend request');
+            }
+        }
+        
+        // Accept friend request
+        async function acceptFriendRequest(requestId) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`/api/friends/requests/${requestId}/accept`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadFriendsData();
+                    updateStats();
+                    renderFriendRequests();
+                    alert('Friend request accepted!');
+                } else {
+                    alert('Failed to accept friend request');
+                }
+                
+            } catch (error) {
+                console.error('Error accepting friend request:', error);
+                alert('Failed to accept friend request');
+            }
+        }
+        
+        // Decline friend request
+        async function declineFriendRequest(requestId) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`/api/friends/requests/${requestId}/decline`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadFriendsData();
+                    updateStats();
+                    renderFriendRequests();
+                } else {
+                    alert('Failed to decline friend request');
+                }
+                
+            } catch (error) {
+                console.error('Error declining friend request:', error);
+                alert('Failed to decline friend request');
+            }
+        }
+        
+        // Remove friend
+        async function removeFriend(friendId) {
+            if (!confirm('Are you sure you want to remove this friend?')) return;
+            
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`/api/friends/${friendId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    await loadFriendsData();
+                    updateStats();
+                    loadTabContent();
+                    alert('Friend removed');
+                } else {
+                    alert('Failed to remove friend');
+                }
+                
+            } catch (error) {
+                console.error('Error removing friend:', error);
+                alert('Failed to remove friend');
+            }
+        }
+        
+        // Open chat
+        function openChat(friendId) {
+            const friend = friends.find(f => f._id === friendId);
+            if (!friend) return;
+            
+            currentChatFriend = friend;
+            
+            // Update chat modal
+            document.getElementById('chatFriendAvatar').src = friend.avatar;
+            document.getElementById('chatFriendName').textContent = friend.username;
+            document.getElementById('chatFriendStatus').className = `online-status ${friend.status || 'offline'}`;
+            document.getElementById('chatFriendGame').textContent = friend.playingGame || 'Online';
+            
+            // Load chat messages
+            loadChatMessages(friendId);
+            
+            // Open modal
+            document.getElementById('chatModal').classList.remove('hidden');
+            
+            // Connect to WebSocket (in production)
+            // connectChatWebSocket(friendId);
+        }
+        
+        function closeChatModal() {
+            document.getElementById('chatModal').classList.add('hidden');
+            currentChatFriend = null;
+            
+            // Disconnect WebSocket
+            if (chatSocket) {
+                chatSocket.close();
+                chatSocket = null;
+            }
+        }
+        
+        // Load chat messages
+        async function loadChatMessages(friendId) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`/api/chat/${friendId}/messages`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const container = document.getElementById('chatMessages');
+                
+                if (response.ok) {
+                    const messages = await response.json();
+                    
+                    if (messages.length === 0) {
+                        container.innerHTML = `
+                            <div class="text-center py-8 text-gray-400">
+                                <p>Start a conversation!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    container.innerHTML = messages.map(msg => `
+                        <div class="message-bubble ${msg.senderId === friendId ? 'received' : 'sent'}">
+                            <p>${msg.content}</p>
+                            <span class="text-xs opacity-70 block mt-1">
+                                ${new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                        </div>
+                    `).join('');
+                    
+                    // Scroll to bottom
+                    container.scrollTop = container.scrollHeight;
+                    
+                } else {
+                    container.innerHTML = `
+                        <div class="text-center py-8 text-gray-400">
+                            <p>Failed to load messages</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error loading chat messages:', error);
+            }
+        }
+        
+        // Send chat message
+        document.getElementById('chatForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!currentChatFriend) return;
+            
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            // Add message to UI immediately
+            const container = document.getElementById('chatMessages');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message-bubble sent';
+            messageElement.innerHTML = `
+                <p>${message}</p>
+                <span class="text-xs opacity-70 block mt-1">
+                    ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+            `;
+            container.appendChild(messageElement);
+            
+            // Clear input
+            input.value = '';
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+            
+            // Send message to server
+            try {
+                await fetch(`/api/chat/${currentChatFriend._id}/messages`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ content: message })
+                });
+                
+            } catch (error) {
+                console.error('Error sending message:', error);
+            }
+        });
+        
+        // Send attachment
+        function sendAttachment() {
+            alert('File attachment feature coming soon!');
+        }
+        
+        // Start voice call
+        function startVoiceCall(friendId) {
+            alert(`Voice call to ${friendId} - Feature coming soon!`);
+        }
+        
+        // Start video call
+        function startVideoCall() {
+            alert('Video call feature coming soon!');
+        }
+        
+        // Invite to play
+        function inviteToPlay(friendId) {
+            alert(`Invite sent to friend ${friendId}`);
+        }
+        
+        function inviteToGame() {
+            alert('Invite friends to game feature coming soon!');
+        }
+        
+        // Join game
+        function joinGame(friendId) {
+            alert(`Joining game with friend ${friendId}`);
+        }
+        
+        // Spectate game
+        function spectateGame(friendId) {
+            alert(`Spectating game of friend ${friendId}`);
+        }
+        
+        // View profile
+        function viewProfile(userId) {
+            window.location.href = `/profile.html?id=${userId}`;
+        }
+        
+        // Start voice chat
+        function startVoiceChat() {
+            alert('Voice chat feature coming soon!');
+        }
+        
+        // Create event
+        function createEvent() {
+            alert('Create gaming event feature coming soon!');
+        }
+        
+        // View activity
+        function viewActivity() {
+            alert('Activity feed feature coming soon!');
+        }
+        
+        // Create group
+        function createGroup() {
+            alert('Create group feature coming soon!');
+        }
+        
+        // Open group chat
+        function openGroupChat(groupId) {
+            alert(`Open group chat ${groupId} - Feature coming soon!`);
+        }
+        
+        // Manage group
+        function manageGroup(groupId) {
+            alert(`Manage group ${groupId} - Feature coming soon!`);
+        }
+        
+        // Start group voice
+        function startGroupVoice(groupId) {
+            alert(`Start group voice chat ${groupId} - Feature coming soon!`);
+        }
+        
+        // Invite to group
+        function inviteToGroup(groupId) {
+            alert(`Invite to group ${groupId} - Feature coming soon!`);
+        }
+        
+        // Send message
+        function sendMessage(friendId) {
+            openChat(friendId);
+        }
+        
+        // Refresh suggestions
+        function refreshSuggestions() {
+            loadSuggestedFriends();
+        }
+        
+        // Connect chat WebSocket
+        function connectChatWebSocket(friendId) {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            // In production, implement WebSocket connection
+            // This is a mock implementation
+            console.log('Connecting to chat WebSocket for friend:', friendId);
+        }
+    </script>
+</body>
+</html>

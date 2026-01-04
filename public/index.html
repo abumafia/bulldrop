@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulldrop Club | Discover & Share Amazing Content</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .like-animation {
+            animation: pulse 0.5s ease;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .loading-skeleton {
+            background: linear-gradient(90deg, #2d3748 25%, #4a5568 50%, #2d3748 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-fire text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold gradient-text">Bulldrop</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="/" class="hover:text-purple-400 smooth-transition font-medium">Discover</a>
+                    <a href="/dashboard.html" class="hover:text-purple-400 smooth-transition font-medium">Dashboard</a>
+                    <a href="/profile.html" class="hover:text-purple-400 smooth-transition font-medium">Profile</a>
+                    <div id="authButtons">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+                
+                <button id="mobileMenuBtn" class="md:hidden text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="md:hidden mt-4 hidden">
+                <div class="space-y-3">
+                    <a href="/" class="block py-2 hover:text-purple-400 smooth-transition">Discover</a>
+                    <a href="/dashboard.html" class="block py-2 hover:text-purple-400 smooth-transition">Dashboard</a>
+                    <a href="/profile.html" class="block py-2 hover:text-purple-400 smooth-transition">Profile</a>
+                    <div id="mobileAuthButtons" class="pt-2 space-y-2">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden py-20">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-gray-900 to-gray-900"></div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="max-w-4xl mx-auto text-center" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    Discover & Share 
+                    <span class="gradient-text">Amazing Content</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Join our community of creators and explorers. Share your moments, discover new passions.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="/register.html" 
+                       class="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full font-bold text-lg hover-lift smooth-transition">
+                       <i class="fas fa-rocket mr-2"></i>Get Started Free
+                    </a>
+                    <a href="/dashboard.html" 
+                       class="px-8 py-4 glassmorphism rounded-full font-bold text-lg hover-lift smooth-transition">
+                       <i class="fas fa-compass mr-2"></i>Explore Content
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Content -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold mb-2 text-center" data-aos="fade-up">Trending Now</h2>
+            <p class="text-gray-400 text-center mb-12" data-aos="fade-up" data-aos-delay="100">Discover what's hot in the community</p>
+            
+            <div id="featuredContent" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Content will be loaded here -->
+                <div class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+                    <p class="text-gray-400">Loading amazing content...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16 bg-gray-800/50">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div data-aos="zoom-in">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="totalPosts">0</div>
+                    <div class="text-gray-400">Posts Shared</div>
+                </div>
+                <div data-aos="zoom-in" data-aos-delay="100">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="totalLikes">0</div>
+                    <div class="text-gray-400">Likes Given</div>
+                </div>
+                <div data-aos="zoom-in" data-aos-delay="200">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="totalViews">0</div>
+                    <div class="text-gray-400">Views</div>
+                </div>
+                <div data-aos="zoom-in" data-aos-delay="300">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="totalUsers">0</div>
+                    <div class="text-gray-400">Creators</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-4 text-center">
+            <div class="max-w-2xl mx-auto glassmorphism rounded-2xl p-8 md:p-12" data-aos="zoom-in">
+                <h2 class="text-3xl font-bold mb-4">Ready to Share Your Story?</h2>
+                <p class="text-gray-300 mb-8">Join thousands of creators sharing their best moments.</p>
+                <a href="/register.html" class="inline-block px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full font-bold text-lg hover-lift smooth-transition">
+                    <i class="fas fa-user-plus mr-2"></i>Create Free Account
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                            <i class="fas fa-fire text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold gradient-text">Bulldrop</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-2">© 2024 Bulldrop Club. All rights reserved.</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Terms</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Privacy</a>
+                    <a href="#" class="text-gray-400 hover:text-white smooth-transition">Contact</a>
+                    <a href="/admin.html" class="text-gray-400 hover:text-white smooth-transition" id="adminLink">Admin</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl p-6 w-full max-w-md animate__animated animate__fadeInUp">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Sign In</h3>
+                <button onclick="closeModal('loginModal')" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-300 mb-2">Email</label>
+                    <input type="email" name="email" required 
+                           class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block text-gray-300 mb-2">Password</label>
+                    <input type="password" name="password" required 
+                           class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <button type="submit" class="w-full gradient-bg text-white py-3 rounded-lg font-bold hover-lift smooth-transition">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                </button>
+            </form>
+            <p class="text-gray-400 text-center mt-4">
+                Don't have an account? 
+                <a href="/register.html" class="text-purple-400 hover:text-purple-300">Sign up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+        
+        // Mobile menu toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+            this.innerHTML = menu.classList.contains('hidden') 
+                ? '<i class="fas fa-bars"></i>' 
+                : '<i class="fas fa-times"></i>';
+        });
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+        
+        // Load featured content
+        async function loadFeaturedContent() {
+            try {
+                const response = await fetch('/api/content?limit=6&sort=likes&order=desc');
+                const data = await response.json();
+                
+                const container = document.getElementById('featuredContent');
+                container.innerHTML = '';
+                
+                data.contents.forEach(content => {
+                    const card = document.createElement('div');
+                    card.className = 'glassmorphism rounded-xl overflow-hidden card-hover';
+                    card.innerHTML = `
+                        <img src="${content.image}" alt="${content.title}" 
+                             class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg mb-2 truncate">${content.title}</h3>
+                            <p class="text-gray-300 text-sm mb-4 line-clamp-2">${content.description}</p>
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-2">
+                                    <img src="${content.createdBy.avatar}" alt="Avatar" 
+                                         class="w-8 h-8 rounded-full">
+                                    <span class="text-sm">${content.createdBy.username}</span>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-sm text-gray-400">
+                                        <i class="fas fa-heart text-red-500 mr-1"></i>${content.likes.length}
+                                    </span>
+                                    <span class="text-sm text-gray-400">
+                                        <i class="fas fa-eye mr-1"></i>${content.views}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading featured content:', error);
+            }
+        }
+        
+        // Load stats
+        async function loadStats() {
+            try {
+                const [contentRes, userRes] = await Promise.all([
+                    fetch('/api/content?limit=1000'),
+                    fetch('/api/stats')
+                ]);
+                
+                if (contentRes.ok) {
+                    const contentData = await contentRes.json();
+                    const totalLikes = contentData.contents.reduce((sum, c) => sum + c.likes.length, 0);
+                    const totalViews = contentData.contents.reduce((sum, c) => sum + c.views, 0);
+                    
+                    document.getElementById('totalPosts').textContent = contentData.contents.length;
+                    document.getElementById('totalLikes').textContent = totalLikes;
+                    document.getElementById('totalViews').textContent = totalViews;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeaturedContent();
+            loadStats();
+            
+            // Check auth and update UI
+            const token = localStorage.getItem('token');
+            const authButtons = document.getElementById('authButtons');
+            const mobileAuthButtons = document.getElementById('mobileAuthButtons');
+            
+            if (token) {
+                authButtons.innerHTML = `
+                    <a href="/dashboard.html" class="px-4 py-2 bg-purple-600 rounded-full hover:bg-purple-700 smooth-transition">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <button onclick="logout()" class="px-4 py-2 bg-gray-700 rounded-full hover:bg-gray-600 smooth-transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                `;
+                mobileAuthButtons.innerHTML = `
+                    <a href="/dashboard.html" class="block w-full text-center py-2 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <button onclick="logout()" class="block w-full text-center py-2 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                `;
+            } else {
+                authButtons.innerHTML = `
+                    <button onclick="openModal('loginModal')" class="px-4 py-2 bg-gray-700 rounded-full hover:bg-gray-600 smooth-transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <a href="/register.html" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full hover:opacity-90 smooth-transition">
+                        <i class="fas fa-user-plus mr-2"></i>Sign Up
+                    </a>
+                `;
+                mobileAuthButtons.innerHTML = `
+                    <button onclick="openModal('loginModal')" class="block w-full text-center py-2 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <a href="/register.html" class="block w-full text-center py-2 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg hover:opacity-90 smooth-transition mt-2">
+                        <i class="fas fa-user-plus mr-2"></i>Sign Up
+                    </a>
+                `;
+            }
+            
+            // Check admin role
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    if (payload.role === 'admin') {
+                        document.getElementById('adminLink').classList.remove('hidden');
+                    }
+                } catch (e) {
+                    // Invalid token
+                }
+            }
+        });
+        
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = {
+                email: formData.get('email'),
+                password: formData.get('password')
+            };
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('token', result.token);
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    alert('Login successful!');
+                    closeModal('loginModal');
+                    location.reload();
+                } else {
+                    alert(result.error || 'Login failed');
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        });
+        
+        // Logout function
+        window.logout = function() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            location.href = '/';
+        };
+    </script>
+</body>
+</html>

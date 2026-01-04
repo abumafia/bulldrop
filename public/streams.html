@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Streams | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .stream-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .stream-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+        }
+        
+        .live-badge {
+            animation: pulse 1s infinite;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .viewer-count {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+        
+        .stream-thumbnail {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .category-tag {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .quality-badge {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .chat-message {
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .featured-stream {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/streams.html" class="text-purple-400 font-medium">Streams</a>
+                    <a href="/tournaments.html" class="hover:text-purple-400 smooth-transition">Tournaments</a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">My Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative py-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-gray-900 to-gray-900"></div>
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=2000')] opacity-10 bg-cover bg-center"></div>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="max-w-4xl mx-auto text-center" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    Watch <span class="gradient-text">Live Streams</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Discover top gamers, learn new strategies, and join live communities from around the world.
+                </p>
+                <div class="relative max-w-xl mx-auto">
+                    <input type="text" 
+                           placeholder="Search streams, games, streamers..."
+                           class="w-full bg-gray-800 rounded-full px-8 py-4 pl-14 text-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <i class="fas fa-search absolute left-6 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Quick Stats -->
+    <div class="container mx-auto px-4 -mt-8 mb-12">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" data-aos="fade-up">
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="liveStreams">0</div>
+                <div class="text-gray-400">Live Now</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="totalViewers">0</div>
+                <div class="text-gray-400">Total Viewers</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="topViewers">0</div>
+                <div class="text-gray-400">Peak Viewers</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="streamersOnline">0</div>
+                <div class="text-gray-400">Streamers Online</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Featured Stream -->
+        <section class="mb-16" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold">🌟 Featured Stream</h2>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-400">Auto-refresh</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked class="sr-only peer" id="autoRefresh">
+                        <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Featured Stream Player -->
+                <div class="lg:col-span-2">
+                    <div class="featured-stream rounded-2xl overflow-hidden">
+                        <div class="relative">
+                            <div id="featuredStreamThumbnail" class="h-64 bg-gradient-to-r from-purple-600 to-pink-600"></div>
+                            <div class="absolute top-4 left-4">
+                                <span class="live-badge px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                                    <span class="w-2 h-2 bg-white rounded-full mr-2 animate-pulse"></span>
+                                    LIVE
+                                </span>
+                            </div>
+                            <div class="viewer-count px-3 py-1 rounded-full absolute top-4 right-4">
+                                <i class="fas fa-eye mr-2"></i>
+                                <span id="featuredViewers">0</span> viewers
+                            </div>
+                            <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black via-black/70 to-transparent">
+                                <div class="flex items-center space-x-4 mb-3">
+                                    <img id="featuredStreamerAvatar" 
+                                         src="" 
+                                         alt="Streamer" 
+                                         class="w-12 h-12 rounded-full border-2 border-white">
+                                    <div>
+                                        <h3 id="featuredStreamer" class="font-bold text-lg"></h3>
+                                        <p class="text-gray-300 text-sm" id="featuredTitle"></p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <button onclick="watchFeaturedStream()" 
+                                            class="px-6 py-3 bg-red-600 rounded-lg hover:bg-red-700 smooth-transition">
+                                        <i class="fas fa-play mr-2"></i>Watch Now
+                                    </button>
+                                    <button onclick="followStreamer()" 
+                                            class="px-6 py-3 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                                        <i class="fas fa-heart mr-2"></i>Follow
+                                    </button>
+                                    <button onclick="shareStream()" 
+                                            class="px-6 py-3 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                                        <i class="fas fa-share-alt mr-2"></i>Share
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Featured Stream Chat -->
+                <div class="bg-gray-800/50 rounded-2xl p-6 flex flex-col">
+                    <h4 class="font-bold mb-4 flex items-center">
+                        <i class="fas fa-comments mr-3 text-blue-400"></i>
+                        Live Chat
+                    </h4>
+                    <div class="flex-1 overflow-y-auto mb-4 space-y-3" id="featuredChat">
+                        <!-- Chat messages will appear here -->
+                    </div>
+                    <div class="border-t border-gray-700 pt-4">
+                        <div class="flex space-x-3">
+                            <input type="text" 
+                                   placeholder="Type a message..."
+                                   class="flex-1 bg-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   id="chatInput">
+                            <button onclick="sendChatMessage()" 
+                                    class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 smooth-transition">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- All Streams -->
+        <section data-aos="fade-up" data-aos-delay="100">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold">All Live Streams</h2>
+                <div class="relative">
+                    <input type="text" 
+                           placeholder="Filter streams..."
+                           class="bg-gray-800 rounded-full px-6 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           oninput="filterStreams(this.value)">
+                    <i class="fas fa-filter absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="glassmorphism rounded-2xl p-6 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Game</label>
+                        <select id="filterGame" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyStreamFilters()">
+                            <option value="">All Games</option>
+                            <!-- Games will be loaded dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Language</label>
+                        <select id="filterLanguage" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyStreamFilters()">
+                            <option value="">All Languages</option>
+                            <option value="en">English</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="ru">Russian</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Viewers</label>
+                        <select id="filterViewers" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyStreamFilters()">
+                            <option value="">Any</option>
+                            <option value="0-100">0-100 viewers</option>
+                            <option value="100-1000">100-1,000 viewers</option>
+                            <option value="1000-10000">1,000-10,000 viewers</option>
+                            <option value="10000+">10,000+ viewers</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Sort By</label>
+                        <select id="sortStreams" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="applyStreamFilters()">
+                            <option value="viewers">Most Viewers</option>
+                            <option value="recent">Recently Started</option>
+                            <option value="trending">Trending</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Streams Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="streamsGrid">
+                <!-- Streams will be loaded here -->
+            </div>
+            
+            <!-- Pagination -->
+            <div class="mt-8 flex justify-center">
+                <div class="flex space-x-2" id="streamsPagination">
+                    <!-- Pagination will be generated here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Recommended Streamers -->
+        <section class="mt-16 pt-16 border-t border-gray-800" data-aos="fade-up">
+            <h2 class="text-2xl font-bold mb-8">Recommended Streamers</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="recommendedStreamers">
+                <!-- Recommended streamers will be loaded here -->
+            </div>
+        </section>
+        
+        <!-- How to Stream -->
+        <section class="mt-16 pt-16 border-t border-gray-800" data-aos="fade-up">
+            <h2 class="text-2xl font-bold text-center mb-12">Start Streaming Today</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-plus text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Create Account</h3>
+                    <p class="text-gray-400">Sign up and complete your streaming profile</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-broadcast-tower text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Setup Stream</h3>
+                    <p class="text-gray-400">Connect your streaming software and go live</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-users text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Grow Audience</h3>
+                    <p class="text-gray-400">Engage with viewers and build your community</p>
+                </div>
+            </div>
+            <div class="text-center mt-8">
+                <button onclick="startStreaming()" 
+                        class="px-8 py-4 bg-red-600 rounded-full font-bold text-lg hover:bg-red-700 smooth-transition">
+                    <i class="fas fa-broadcast-tower mr-2"></i>Start Streaming
+                </button>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Stream Details Modal -->
+    <div id="streamDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold" id="modalStreamTitle"></h3>
+                    <button onclick="closeStreamDetails()" class="text-2xl text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Stream Player -->
+                    <div class="lg:col-span-2">
+                        <div class="rounded-2xl overflow-hidden bg-black">
+                            <div id="streamPlayer" class="h-96 bg-gradient-to-r from-purple-600 to-pink-600 flex items-center justify-center">
+                                <i class="fas fa-play text-6xl text-white opacity-50"></i>
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center space-x-4">
+                                        <img id="modalStreamerAvatar" 
+                                             src="" 
+                                             alt="Streamer" 
+                                             class="w-16 h-16 rounded-full">
+                                        <div>
+                                            <h4 id="modalStreamer" class="font-bold text-lg"></h4>
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-sm text-gray-400" id="modalGame"></span>
+                                                <span class="text-xs px-2 py-1 bg-gray-700 rounded-full" id="modalCategory"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-2xl font-bold" id="modalViewers">0</div>
+                                        <div class="text-sm text-gray-400">viewers</div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-300 mb-6" id="modalDescription"></p>
+                                <div class="flex space-x-3">
+                                    <button onclick="watchStream()" 
+                                            class="flex-1 py-3 bg-red-600 rounded-lg hover:bg-red-700 smooth-transition">
+                                        <i class="fas fa-play mr-2"></i>Watch Stream
+                                    </button>
+                                    <button onclick="followModalStreamer()" 
+                                            class="px-6 py-3 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                                        <i class="fas fa-heart mr-2"></i>Follow
+                                    </button>
+                                    <button onclick="shareModalStream()" 
+                                            class="px-6 py-3 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                                        <i class="fas fa-share-alt mr-2"></i>Share
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stream Info & Chat -->
+                    <div class="space-y-6">
+                        <!-- Stream Stats -->
+                        <div class="bg-gray-800/50 rounded-2xl p-6">
+                            <h5 class="font-bold mb-4">Stream Stats</h5>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Started</span>
+                                    <span id="modalStarted"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Duration</span>
+                                    <span id="modalDuration"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Language</span>
+                                    <span id="modalLanguage"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Quality</span>
+                                    <span class="quality-badge px-2 py-1 rounded text-xs" id="modalQuality"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Chat</span>
+                                    <span id="modalChatEnabled"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stream Tags -->
+                        <div class="bg-gray-800/50 rounded-2xl p-6">
+                            <h5 class="font-bold mb-4">Tags</h5>
+                            <div class="flex flex-wrap gap-2" id="modalTags">
+                                <!-- Tags will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Chat -->
+                        <div class="bg-gray-800/50 rounded-2xl p-6">
+                            <h5 class="font-bold mb-4">Quick Actions</h5>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="sendQuickChat('GG')" 
+                                        class="p-3 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                                    GG! 👏
+                                </button>
+                                <button onclick="sendQuickChat('Nice play!')" 
+                                        class="p-3 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                                    Nice play! 🎮
+                                </button>
+                                <button onclick="sendQuickChat('LOL')" 
+                                        class="p-3 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                                    LOL 😂
+                                </button>
+                                <button onclick="sendQuickChat('What a save!')" 
+                                        class="p-3 bg-gray-700 rounded-lg hover:bg-gray-600 smooth-transition">
+                                    What a save! 🛡️
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let streams = [];
+        let currentStreamPage = 1;
+        const streamsPerPage = 12;
+        let autoRefresh = true;
+        let refreshInterval;
+        
+        // Load streams on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadStreams();
+            await loadStreamStats();
+            await loadGamesForFilter();
+            await loadRecommendedStreamers();
+            
+            // Setup auto-refresh
+            setupAutoRefresh();
+        });
+        
+        // Load streams
+        async function loadStreams(page = 1) {
+            try {
+                const game = document.getElementById('filterGame')?.value || '';
+                const language = document.getElementById('filterLanguage')?.value || '';
+                const viewers = document.getElementById('filterViewers')?.value || '';
+                const sort = document.getElementById('sortStreams')?.value || 'viewers';
+                
+                let url = `/api/streams/live?page=${page}&limit=${streamsPerPage}&sort=${sort}`;
+                if (game) url += `&game=${game}`;
+                if (language) url += `&language=${language}`;
+                
+                const response = await fetch(url);
+                streams = await response.json();
+                
+                // Apply viewer filter locally
+                if (viewers) {
+                    const [min, max] = viewers.split('-').map(v => v.endsWith('+') ? parseInt(v) : parseInt(v));
+                    streams = streams.filter(stream => {
+                        if (viewers.endsWith('+')) {
+                            return stream.viewers >= min;
+                        }
+                        return stream.viewers >= min && stream.viewers <= max;
+                    });
+                }
+                
+                updateFeaturedStream(streams[0]);
+                updateStreamsGrid(streams.slice(1));
+                updateStreamsPagination(page, Math.ceil(streams.length / streamsPerPage));
+                
+            } catch (error) {
+                console.error('Error loading streams:', error);
+            }
+        }
+        
+        // Load stream stats
+        async function loadStreamStats() {
+            try {
+                const response = await fetch('/api/streams/stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('liveStreams').textContent = stats.liveStreams || 0;
+                    document.getElementById('totalViewers').textContent = stats.totalViewers?.toLocaleString() || 0;
+                    document.getElementById('topViewers').textContent = stats.peakViewers?.toLocaleString() || 0;
+                    document.getElementById('streamersOnline').textContent = stats.streamersOnline || 0;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load games for filter
+        async function loadGamesForFilter() {
+            try {
+                const response = await fetch('/api/games?limit=20');
+                const data = await response.json();
+                
+                const select = document.getElementById('filterGame');
+                
+                if (data.games && data.games.length > 0) {
+                    data.games.forEach(game => {
+                        select.innerHTML += `<option value="${game._id}">${game.title}</option>`;
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Error loading games:', error);
+            }
+        }
+        
+        // Load recommended streamers
+        async function loadRecommendedStreamers() {
+            try {
+                const container = document.getElementById('recommendedStreamers');
+                
+                // This would come from API in production
+                const streamers = [
+                    { name: 'ProGamer', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=pro', viewers: 12500 },
+                    { name: 'ShootMaster', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=shooter', viewers: 8900 },
+                    { name: 'NinjaStyle', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ninja', viewers: 15600 },
+                    { name: 'QueenGamer', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=queen', viewers: 7200 },
+                    { name: 'StrategyKing', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=strategy', viewers: 4300 },
+                    { name: 'SpeedRunner', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=speed', viewers: 11200 }
+                ];
+                
+                container.innerHTML = streamers.map(streamer => `
+                    <div class="text-center">
+                        <div class="relative mb-3">
+                            <img src="${streamer.avatar}" 
+                                 alt="${streamer.name}" 
+                                 class="w-20 h-20 rounded-full mx-auto border-2 border-purple-500">
+                            <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                                <i class="fas fa-broadcast-tower text-xs"></i>
+                            </div>
+                        </div>
+                        <h5 class="font-bold">${streamer.name}</h5>
+                        <p class="text-sm text-gray-400">${streamer.viewers.toLocaleString()} viewers</p>
+                        <button onclick="followStreamer('${streamer.name}')" 
+                                class="mt-2 px-3 py-1 bg-gray-800 rounded-full text-xs hover:bg-gray-700 smooth-transition">
+                            Follow
+                        </button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading recommended streamers:', error);
+            }
+        }
+        
+        // Update featured stream
+        function updateFeaturedStream(stream) {
+            if (!stream) return;
+            
+            document.getElementById('featuredStreamThumbnail').style.backgroundImage = 
+                `url('${stream.thumbnail || 'https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?auto=format&fit=crop&w=1200'}')`;
+            document.getElementById('featuredViewers').textContent = stream.viewers.toLocaleString();
+            document.getElementById('featuredStreamerAvatar').src = stream.user.avatar;
+            document.getElementById('featuredStreamer').textContent = stream.user.username;
+            document.getElementById('featuredTitle').textContent = stream.title;
+            
+            // Update featured stream ID
+            document.getElementById('featuredStreamThumbnail').dataset.streamId = stream._id;
+        }
+        
+        // Update streams grid
+        function updateStreamsGrid(streamsList) {
+            const container = document.getElementById('streamsGrid');
+            
+            if (!streamsList || streamsList.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-4 text-center py-12">
+                        <i class="fas fa-broadcast-tower text-4xl text-gray-600 mb-4"></i>
+                        <h3 class="text-xl font-bold mb-2">No Live Streams</h3>
+                        <p class="text-gray-400 mb-6">Be the first to start streaming!</p>
+                        <button onclick="startStreaming()" 
+                                class="px-6 py-3 bg-red-600 rounded-full font-bold hover:bg-red-700 smooth-transition">
+                            <i class="fas fa-broadcast-tower mr-2"></i>Start Streaming
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = streamsList.map(stream => `
+                <div class="stream-card rounded-2xl overflow-hidden cursor-pointer" 
+                     onclick="viewStreamDetails('${stream._id}')">
+                    <div class="relative">
+                        <div class="stream-thumbnail" 
+                             style="background-image: url('${stream.thumbnail || 'https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?auto=format&fit=crop&w=800'}')">
+                        </div>
+                        <div class="absolute top-2 left-2">
+                            <span class="live-badge px-2 py-1 rounded text-xs font-bold">
+                                LIVE
+                            </span>
+                        </div>
+                        <div class="viewer-count px-2 py-1 rounded text-xs absolute top-2 right-2">
+                            <i class="fas fa-eye mr-1"></i>${stream.viewers.toLocaleString()}
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center space-x-3">
+                                <img src="${stream.user.avatar}" 
+                                     alt="${stream.user.username}" 
+                                     class="w-10 h-10 rounded-full">
+                                <div>
+                                    <h4 class="font-bold truncate">${stream.user.username}</h4>
+                                    <p class="text-sm text-gray-400 truncate">${stream.game?.title || 'Unknown Game'}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h5 class="font-bold text-sm mb-2 line-clamp-2">${stream.title}</h5>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex flex-wrap gap-1">
+                                ${(stream.tags || []).slice(0, 2).map(tag => `
+                                    <span class="category-tag text-xs px-2 py-1 rounded-full">${tag}</span>
+                                `).join('')}
+                            </div>
+                            <span class="text-xs text-gray-400">
+                                ${Math.floor(Math.random() * 5) + 1}h ago
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Update pagination
+        function updateStreamsPagination(currentPage, totalPages) {
+            const container = document.getElementById('streamsPagination');
+            let html = '';
+            
+            if (currentPage > 1) {
+                html += `<button onclick="changeStreamsPage(${currentPage - 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-left"></i>
+                        </button>`;
+            }
+            
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button onclick="changeStreamsPage(${i})" 
+                          class="px-4 py-2 rounded-lg smooth-transition ${i === currentPage ? 'bg-purple-600' : 'bg-gray-800 hover:bg-gray-700'}">
+                          ${i}
+                        </button>`;
+            }
+            
+            if (currentPage < totalPages) {
+                html += `<button onclick="changeStreamsPage(${currentPage + 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-right"></i>
+                        </button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Change streams page
+        function changeStreamsPage(page) {
+            currentStreamPage = page;
+            loadStreams(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Apply stream filters
+        function applyStreamFilters() {
+            currentStreamPage = 1;
+            loadStreams(1);
+        }
+        
+        // Filter streams by search
+        function filterStreams(query) {
+            if (!streams || streams.length === 0) return;
+            
+            const filtered = streams.filter(stream => 
+                stream.title.toLowerCase().includes(query.toLowerCase()) ||
+                stream.user.username.toLowerCase().includes(query.toLowerCase()) ||
+                stream.game?.title.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            updateStreamsGrid(filtered.slice(1));
+        }
+        
+        // View stream details
+        async function viewStreamDetails(streamId) {
+            try {
+                const stream = streams.find(s => s._id === streamId);
+                if (!stream) return;
+                
+                // Populate modal
+                document.getElementById('modalStreamTitle').textContent = stream.title;
+                document.getElementById('modalStreamerAvatar').src = stream.user.avatar;
+                document.getElementById('modalStreamer').textContent = stream.user.username;
+                document.getElementById('modalGame').textContent = stream.game?.title || 'Unknown Game';
+                document.getElementById('modalViewers').textContent = stream.viewers.toLocaleString();
+                document.getElementById('modalDescription').textContent = stream.description || 'No description available.';
+                document.getElementById('modalStarted').textContent = new Date(stream.startedAt).toLocaleTimeString();
+                document.getElementById('modalDuration').textContent = calculateDuration(stream.startedAt);
+                document.getElementById('modalLanguage').textContent = stream.language || 'English';
+                document.getElementById('modalQuality').textContent = stream.quality || '1080p';
+                document.getElementById('modalChatEnabled').textContent = stream.chatEnabled ? 'Enabled' : 'Disabled';
+                
+                // Set tags
+                const tagsContainer = document.getElementById('modalTags');
+                tagsContainer.innerHTML = (stream.tags || []).map(tag => `
+                    <span class="category-tag text-xs px-2 py-1 rounded-full">${tag}</span>
+                `).join('');
+                
+                // Show modal
+                document.getElementById('streamDetailsModal').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error loading stream details:', error);
+            }
+        }
+        
+        // Close stream details
+        function closeStreamDetails() {
+            document.getElementById('streamDetailsModal').classList.add('hidden');
+        }
+        
+        // Calculate stream duration
+        function calculateDuration(startedAt) {
+            if (!startedAt) return 'Unknown';
+            
+            const start = new Date(startedAt);
+            const now = new Date();
+            const diffMs = now - start;
+            
+            const hours = Math.floor(diffMs / (1000 * 60 * 60));
+            const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            }
+            return `${minutes}m`;
+        }
+        
+        // Watch featured stream
+        function watchFeaturedStream() {
+            const streamId = document.getElementById('featuredStreamThumbnail').dataset.streamId;
+            if (streamId) {
+                watchStream(streamId);
+            }
+        }
+        
+        // Watch stream
+        function watchStream(streamId) {
+            const stream = streams.find(s => s._id === streamId);
+            if (stream && stream.streamUrl) {
+                window.open(stream.streamUrl, '_blank');
+            } else {
+                alert('Stream URL not available');
+            }
+        }
+        
+        // Follow streamer
+        function followStreamer(streamerName) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            alert(`Following ${streamerName}`);
+            // Implement actual follow functionality
+        }
+        
+        // Share stream
+        function shareStream(streamId) {
+            const stream = streams.find(s => s._id === streamId);
+            if (!stream) return;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: stream.title,
+                    text: `Watch ${stream.user.username} live streaming ${stream.game?.title || 'games'} on Bulldrop!`,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                alert('Stream link copied to clipboard!');
+            }
+        }
+        
+        // Start streaming
+        function startStreaming() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            window.location.href = '/gaming-profile.html?startStream=true';
+        }
+        
+        // Send chat message
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const chatContainer = document.getElementById('featuredChat');
+            const newMessage = `
+                <div class="chat-message flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-gray-700"></div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline space-x-2">
+                            <span class="font-bold text-sm">You</span>
+                            <span class="text-xs text-gray-400">Just now</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mt-1">${message}</p>
+                    </div>
+                </div>
+            `;
+            
+            chatContainer.innerHTML += newMessage;
+            input.value = '';
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Send quick chat
+        function sendQuickChat(message) {
+            const chatContainer = document.getElementById('featuredChat');
+            const newMessage = `
+                <div class="chat-message flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-gray-700"></div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline space-x-2">
+                            <span class="font-bold text-sm">You</span>
+                            <span class="text-xs text-gray-400">Just now</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mt-1">${message}</p>
+                    </div>
+                </div>
+            `;
+            
+            chatContainer.innerHTML += newMessage;
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Setup auto-refresh
+        function setupAutoRefresh() {
+            const checkbox = document.getElementById('autoRefresh');
+            
+            checkbox.addEventListener('change', function() {
+                autoRefresh = this.checked;
+                
+                if (autoRefresh) {
+                    startAutoRefresh();
+                } else {
+                    stopAutoRefresh();
+                }
+            });
+            
+            if (autoRefresh) {
+                startAutoRefresh();
+            }
+        }
+        
+        // Start auto-refresh
+        function startAutoRefresh() {
+            refreshInterval = setInterval(() => {
+                loadStreams(currentStreamPage);
+            }, 30000); // Refresh every 30 seconds
+        }
+        
+        // Stop auto-refresh
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        }
+        
+        // Follow modal streamer
+        function followModalStreamer() {
+            const streamer = document.getElementById('modalStreamer').textContent;
+            followStreamer(streamer);
+        }
+        
+        // Share modal stream
+        function shareModalStream() {
+            shareStream();
+        }
+    </script>
+</body>
+</html>

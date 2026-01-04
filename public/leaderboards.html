@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboards | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .leaderboard-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #daa520); color: #000; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a9a9a9); color: #000; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #8b4513); color: white; }
+        
+        .player-rank {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+        
+        .player-card {
+            transition: all 0.3s ease;
+        }
+        
+        .player-card:hover {
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .progress-meter {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .trending-up {
+            color: #10b981;
+            animation: float 2s infinite;
+        }
+        
+        .trending-down {
+            color: #ef4444;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .medal-icon {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="glassmorphism sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 smooth-transition">Games</a>
+                    <a href="/leaderboards.html" class="text-purple-400 font-medium">Leaderboards</a>
+                    <a href="/tournaments.html" class="hover:text-purple-400 smooth-transition">Tournaments</a>
+                    <a href="/gaming-profile.html" class="hover:text-purple-400 smooth-transition">My Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative py-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-gray-900 to-gray-900"></div>
+        <div class="absolute inset-0">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=2000')] opacity-10 bg-cover bg-center"></div>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="max-w-4xl mx-auto text-center" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    Top <span class="gradient-text">Players</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Compete with the best, climb the ranks, and earn your place among gaming legends.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="viewMyRank()" 
+                           class="px-8 py-4 gradient-bg rounded-full font-bold text-lg hover-lift smooth-transition">
+                        <i class="fas fa-user mr-2"></i>My Ranking
+                    </button>
+                    <button onclick="compareWithFriends()" 
+                           class="px-8 py-4 glassmorphism rounded-full font-bold text-lg hover-lift smooth-transition">
+                       <i class="fas fa-users mr-2"></i>Compare Friends
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Quick Stats -->
+    <div class="container mx-auto px-4 -mt-8 mb-12">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" data-aos="fade-up">
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="totalPlayers">0</div>
+                <div class="text-gray-400">Total Players</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="activeToday">0</div>
+                <div class="text-gray-400">Active Today</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="topScore">0</div>
+                <div class="text-gray-400">Highest Score</div>
+            </div>
+            <div class="glassmorphism rounded-2xl p-6 text-center">
+                <div class="text-3xl font-bold gradient-text mb-2" id="totalMatches">0</div>
+                <div class="text-gray-400">Matches Played</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Top 3 Players -->
+        <section class="mb-16" data-aos="fade-up">
+            <h2 class="text-2xl font-bold mb-8 text-center">🏆 Top Players This Week</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Rank 2 -->
+                <div class="text-center transform translate-y-8">
+                    <div class="relative mb-4">
+                        <div class="w-24 h-24 rounded-full border-4 border-gray-800 mx-auto overflow-hidden">
+                            <img id="rank2Avatar" 
+                                 src="" 
+                                 alt="Rank 2" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -top-2 -right-2 w-12 h-12 rank-2 rounded-full flex items-center justify-center font-bold text-xl">
+                            #2
+                        </div>
+                    </div>
+                    <h3 id="rank2Name" class="font-bold text-xl mb-2"></h3>
+                    <div class="text-gray-400 mb-3" id="rank2Game"></div>
+                    <div class="space-y-2">
+                        <div class="flex justify-center space-x-4">
+                            <div class="text-center">
+                                <div class="font-bold" id="rank2Wins">0</div>
+                                <div class="text-xs text-gray-400">Wins</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-bold" id="rank2Level">0</div>
+                                <div class="text-xs text-gray-400">Level</div>
+                            </div>
+                        </div>
+                        <div class="text-sm">
+                            Win Rate: <span class="font-bold text-green-400" id="rank2WinRate">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Rank 1 -->
+                <div class="text-center">
+                    <div class="relative mb-6">
+                        <div class="w-32 h-32 rounded-full border-4 border-yellow-500 mx-auto overflow-hidden">
+                            <img id="rank1Avatar" 
+                                 src="" 
+                                 alt="Rank 1" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -top-4 -right-4 w-16 h-16 rank-1 rounded-full flex items-center justify-center font-bold text-2xl">
+                            #1
+                        </div>
+                        <div class="absolute -top-2 left-1/2 transform -translate-x-1/2">
+                            <i class="fas fa-crown text-3xl text-yellow-400"></i>
+                        </div>
+                    </div>
+                    <h3 id="rank1Name" class="font-bold text-2xl mb-3"></h3>
+                    <div class="text-gray-400 mb-4" id="rank1Game"></div>
+                    <div class="space-y-3">
+                        <div class="flex justify-center space-x-6">
+                            <div class="text-center">
+                                <div class="font-bold text-xl" id="rank1Wins">0</div>
+                                <div class="text-sm text-gray-400">Wins</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-bold text-xl" id="rank1Level">0</div>
+                                <div class="text-sm text-gray-400">Level</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-bold text-xl" id="rank1Score">0</div>
+                                <div class="text-sm text-gray-400">Score</div>
+                            </div>
+                        </div>
+                        <div class="text-lg">
+                            Win Rate: <span class="font-bold text-green-400" id="rank1WinRate">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Rank 3 -->
+                <div class="text-center transform translate-y-8">
+                    <div class="relative mb-4">
+                        <div class="w-24 h-24 rounded-full border-4 border-gray-800 mx-auto overflow-hidden">
+                            <img id="rank3Avatar" 
+                                 src="" 
+                                 alt="Rank 3" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -top-2 -right-2 w-12 h-12 rank-3 rounded-full flex items-center justify-center font-bold text-xl">
+                            #3
+                        </div>
+                    </div>
+                    <h3 id="rank3Name" class="font-bold text-xl mb-2"></h3>
+                    <div class="text-gray-400 mb-3" id="rank3Game"></div>
+                    <div class="space-y-2">
+                        <div class="flex justify-center space-x-4">
+                            <div class="text-center">
+                                <div class="font-bold" id="rank3Wins">0</div>
+                                <div class="text-xs text-gray-400">Wins</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-bold" id="rank3Level">0</div>
+                                <div class="text-xs text-gray-400">Level</div>
+                            </div>
+                        </div>
+                        <div class="text-sm">
+                            Win Rate: <span class="font-bold text-green-400" id="rank3WinRate">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Leaderboards -->
+        <section data-aos="fade-up" data-aos-delay="100">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold">Global Leaderboards</h2>
+                <div class="flex space-x-3">
+                    <div class="relative">
+                        <input type="text" 
+                               placeholder="Search player..."
+                               class="bg-gray-800 rounded-full px-6 py-3 pl-12 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                               oninput="searchPlayer(this.value)">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Leaderboard Filters -->
+            <div class="glassmorphism rounded-2xl p-6 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Game</label>
+                        <select id="leaderboardGame" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="loadLeaderboard()">
+                            <option value="">All Games</option>
+                            <!-- Games will be loaded dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Time Period</label>
+                        <select id="timePeriod" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="loadLeaderboard()">
+                            <option value="alltime">All Time</option>
+                            <option value="monthly">This Month</option>
+                            <option value="weekly">This Week</option>
+                            <option value="daily">Today</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Region</label>
+                        <select id="region" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="loadLeaderboard()">
+                            <option value="global">Global</option>
+                            <option value="na">North America</option>
+                            <option value="eu">Europe</option>
+                            <option value="asia">Asia</option>
+                            <option value="oce">Oceania</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Sort By</label>
+                        <select id="sortBy" class="w-full bg-gray-800 rounded-lg px-4 py-3" onchange="loadLeaderboard()">
+                            <option value="level">Level</option>
+                            <option value="wins">Wins</option>
+                            <option value="winRate">Win Rate</option>
+                            <option value="score">Score</option>
+                            <option value="playTime">Play Time</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Leaderboard Table -->
+            <div class="leaderboard-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-800/50">
+                                <th class="text-left p-6">Rank</th>
+                                <th class="text-left p-6">Player</th>
+                                <th class="text-left p-6">Game</th>
+                                <th class="text-left p-6">Level</th>
+                                <th class="text-left p-6">Wins</th>
+                                <th class="text-left p-6">Win Rate</th>
+                                <th class="text-left p-6">Play Time</th>
+                                <th class="text-left p-6">Score</th>
+                                <th class="text-left p-6">Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <!-- Leaderboard rows will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="mt-8 flex justify-center">
+                <div class="flex space-x-2" id="leaderboardPagination">
+                    <!-- Pagination will be generated here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- My Stats -->
+        <section class="mt-16 pt-16 border-t border-gray-800" data-aos="fade-up">
+            <h2 class="text-2xl font-bold mb-8">My Stats</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Overview -->
+                <div class="leaderboard-card rounded-2xl p-6">
+                    <h4 class="font-bold mb-6 flex items-center">
+                        <i class="fas fa-chart-bar mr-3 text-purple-400"></i>
+                        Overview
+                    </h4>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-400">Global Rank</span>
+                                <span class="font-bold text-xl" id="myGlobalRank">#--</span>
+                            </div>
+                            <div class="progress-meter">
+                                <div class="progress-fill" id="rankProgress"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center p-4 bg-gray-800/30 rounded-lg">
+                                <div class="text-2xl font-bold" id="myWins">0</div>
+                                <div class="text-sm text-gray-400">Total Wins</div>
+                            </div>
+                            <div class="text-center p-4 bg-gray-800/30 rounded-lg">
+                                <div class="text-2xl font-bold" id="myLevel">0</div>
+                                <div class="text-sm text-gray-400">Level</div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="text-sm text-gray-400 mb-2">Rank Progress</div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span id="currentRank">Unranked</span>
+                                <span>→</span>
+                                <span id="nextRank">Bronze</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Game Stats -->
+                <div class="leaderboard-card rounded-2xl p-6">
+                    <h4 class="font-bold mb-6 flex items-center">
+                        <i class="fas fa-gamepad mr-3 text-green-400"></i>
+                        Top Games
+                    </h4>
+                    <div class="space-y-4" id="myTopGames">
+                        <!-- Top games will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Achievements -->
+                <div class="leaderboard-card rounded-2xl p-6">
+                    <h4 class="font-bold mb-6 flex items-center">
+                        <i class="fas fa-medal mr-3 text-yellow-400"></i>
+                        Recent Achievements
+                    </h4>
+                    <div class="space-y-3" id="myAchievements">
+                        <!-- Achievements will be loaded here -->
+                    </div>
+                    <button onclick="viewAllAchievements()" 
+                            class="w-full mt-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                        View All Achievements
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Friends Comparison -->
+        <section class="mt-16 pt-16 border-t border-gray-800" data-aos="fade-up">
+            <h2 class="text-2xl font-bold mb-8">Compare with Friends</h2>
+            <div class="leaderboard-card rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h4 class="font-bold">Friend Rankings</h4>
+                    <button onclick="addFriends()" 
+                            class="px-4 py-2 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                        <i class="fas fa-user-plus mr-2"></i>Add Friends
+                    </button>
+                </div>
+                <div id="friendsComparison">
+                    <!-- Friends comparison will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Player Profile Modal -->
+    <div id="playerProfileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold" id="modalPlayerName">Player Profile</h3>
+                    <button onclick="closePlayerProfile()" class="text-2xl text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Player Info -->
+                    <div>
+                        <div class="text-center mb-6">
+                            <img id="modalPlayerAvatar" 
+                                 src="" 
+                                 alt="Player" 
+                                 class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-purple-500">
+                            <h4 id="modalPlayerDisplayName" class="font-bold text-xl"></h4>
+                            <div class="text-gray-400" id="modalPlayerTitle"></div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-gray-800/50 rounded-lg p-4">
+                                <div class="text-sm text-gray-400 mb-2">Current Rank</div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-lg" id="modalPlayerRank">Unranked</span>
+                                    <span class="text-2xl font-bold" id="modalPlayerRankPosition">#--</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-800/50 rounded-lg p-4">
+                                <div class="text-sm text-gray-400 mb-2">Member Since</div>
+                                <div class="font-bold" id="modalMemberSince"></div>
+                            </div>
+                            
+                            <button onclick="viewFullProfile()" 
+                                    class="w-full py-3 bg-purple-600 rounded-lg hover:bg-purple-700 smooth-transition">
+                                <i class="fas fa-external-link-alt mr-2"></i>View Full Profile
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Player Stats -->
+                    <div class="lg:col-span-2">
+                        <h5 class="font-bold mb-4">Statistics</h5>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-gray-800/50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold" id="modalTotalWins">0</div>
+                                <div class="text-sm text-gray-400">Wins</div>
+                            </div>
+                            <div class="bg-gray-800/50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold" id="modalWinRate">0%</div>
+                                <div class="text-sm text-gray-400">Win Rate</div>
+                            </div>
+                            <div class="bg-gray-800/50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold" id="modalTotalPlayTime">0</div>
+                                <div class="text-sm text-gray-400">Hours</div>
+                            </div>
+                            <div class="bg-gray-800/50 rounded-lg p-4 text-center">
+                                <div class="text-2xl font-bold" id="modalAchievements">0</div>
+                                <div class="text-sm text-gray-400">Achievements</div>
+                            </div>
+                        </div>
+                        
+                        <h5 class="font-bold mb-4">Top Games</h5>
+                        <div class="space-y-3 mb-6" id="modalPlayerGames">
+                            <!-- Player's top games will be loaded here -->
+                        </div>
+                        
+                        <h5 class="font-bold mb-4">Recent Matches</h5>
+                        <div class="space-y-2" id="modalRecentMatches">
+                            <!-- Recent matches will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        let leaderboardData = [];
+        let currentLeaderboardPage = 1;
+        const itemsPerPage = 20;
+        
+        // Load leaderboard on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadLeaderboardStats();
+            await loadGamesForLeaderboard();
+            await loadLeaderboard();
+            await loadMyStats();
+            await loadFriendsComparison();
+        });
+        
+        // Load leaderboard stats
+        async function loadLeaderboardStats() {
+            try {
+                // In production, implement actual stats endpoint
+                document.getElementById('totalPlayers').textContent = '1.2M';
+                document.getElementById('activeToday').textContent = '85K';
+                document.getElementById('topScore').textContent = '24,850';
+                document.getElementById('totalMatches').textContent = '4.8M';
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load games for leaderboard filter
+        async function loadGamesForLeaderboard() {
+            try {
+                const response = await fetch('/api/games?limit=20');
+                const data = await response.json();
+                
+                const select = document.getElementById('leaderboardGame');
+                
+                if (data.games && data.games.length > 0) {
+                    data.games.forEach(game => {
+                        select.innerHTML += `<option value="${game._id}">${game.title}</option>`;
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Error loading games:', error);
+            }
+        }
+        
+        // Load leaderboard
+        async function loadLeaderboard(page = 1) {
+            try {
+                const game = document.getElementById('leaderboardGame')?.value || '';
+                const period = document.getElementById('timePeriod')?.value || 'alltime';
+                const region = document.getElementById('region')?.value || 'global';
+                const sort = document.getElementById('sortBy')?.value || 'level';
+                
+                let url = `/api/leaderboards/global?page=${page}&limit=${itemsPerPage}&sort=${sort}`;
+                if (game) url += `&game=${game}`;
+                
+                const response = await fetch(url);
+                leaderboardData = await response.json();
+                
+                updateTopPlayers(leaderboardData.slice(0, 3));
+                updateLeaderboardTable(leaderboardData);
+                updateLeaderboardPagination(page, Math.ceil(leaderboardData.length / itemsPerPage));
+                
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+            }
+        }
+        
+        // Update top 3 players
+        function updateTopPlayers(topPlayers) {
+            if (!topPlayers || topPlayers.length < 3) return;
+            
+            // Rank 1
+            const rank1 = topPlayers[0];
+            document.getElementById('rank1Avatar').src = rank1.avatar;
+            document.getElementById('rank1Name').textContent = rank1.username;
+            document.getElementById('rank1Game').textContent = rank1.game?.title || 'Multiple Games';
+            document.getElementById('rank1Wins').textContent = rank1.wins || 0;
+            document.getElementById('rank1Level').textContent = rank1.level || 1;
+            document.getElementById('rank1Score').textContent = rank1.score || 0;
+            document.getElementById('rank1WinRate').textContent = rank1.winRate || '0%';
+            
+            // Rank 2
+            const rank2 = topPlayers[1] || {};
+            document.getElementById('rank2Avatar').src = rank2.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
+            document.getElementById('rank2Name').textContent = rank2.username || 'Player 2';
+            document.getElementById('rank2Game').textContent = rank2.game?.title || 'Multiple Games';
+            document.getElementById('rank2Wins').textContent = rank2.wins || 0;
+            document.getElementById('rank2Level').textContent = rank2.level || 1;
+            document.getElementById('rank2WinRate').textContent = rank2.winRate || '0%';
+            
+            // Rank 3
+            const rank3 = topPlayers[2] || {};
+            document.getElementById('rank3Avatar').src = rank3.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
+            document.getElementById('rank3Name').textContent = rank3.username || 'Player 3';
+            document.getElementById('rank3Game').textContent = rank3.game?.title || 'Multiple Games';
+            document.getElementById('rank3Wins').textContent = rank3.wins || 0;
+            document.getElementById('rank3Level').textContent = rank3.level || 1;
+            document.getElementById('rank3WinRate').textContent = rank3.winRate || '0%';
+        }
+        
+        // Update leaderboard table
+        function updateLeaderboardTable(players) {
+            const container = document.getElementById('leaderboardBody');
+            
+            if (!players || players.length === 0) {
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center p-12">
+                            <i class="fas fa-users text-4xl text-gray-600 mb-4"></i>
+                            <h4 class="text-xl font-bold mb-2">No Players Found</h4>
+                            <p class="text-gray-400">Try adjusting your filters</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            container.innerHTML = players.map((player, index) => {
+                const rank = (currentLeaderboardPage - 1) * itemsPerPage + index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                
+                return `
+                    <tr class="player-card border-t border-gray-700/30 hover:bg-gray-800/30">
+                        <td class="p-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-full ${rankClass} flex items-center justify-center font-bold player-rank">
+                                    #${rank}
+                                </div>
+                                ${getTrendIcon(player.trend)}
+                            </div>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex items-center space-x-3 cursor-pointer" onclick="viewPlayerProfile('${player.user?._id || player._id}')">
+                                <img src="${player.avatar}" 
+                                     alt="${player.username}" 
+                                     class="w-10 h-10 rounded-full">
+                                <div>
+                                    <div class="font-bold">${player.username}</div>
+                                    <div class="text-sm text-gray-400">${player.title || 'Player'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex items-center space-x-2">
+                                ${player.game?.coverImage ? `
+                                    <img src="${player.game.coverImage}" 
+                                         alt="${player.game.title}" 
+                                         class="w-8 h-8 rounded">
+                                ` : ''}
+                                <span>${player.game?.title || 'Multiple Games'}</span>
+                            </div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold">${player.level || 1}</div>
+                            <div class="text-xs text-gray-400">Level</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold">${player.wins || 0}</div>
+                            <div class="text-xs text-gray-400">Wins</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold ${player.winRate >= 50 ? 'text-green-400' : 'text-yellow-400'}">
+                                ${player.winRate || '0'}%
+                            </div>
+                            <div class="text-xs text-gray-400">Win Rate</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold">${player.playTime || 0}h</div>
+                            <div class="text-xs text-gray-400">Played</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold">${player.score?.toLocaleString() || 0}</div>
+                            <div class="text-xs text-gray-400">Score</div>
+                        </td>
+                        <td class="p-4">
+                            ${getTrendBadge(player.trend)}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Get trend icon
+        function getTrendIcon(trend) {
+            if (trend === 'up') {
+                return '<i class="fas fa-arrow-up text-green-400 trending-up"></i>';
+            } else if (trend === 'down') {
+                return '<i class="fas fa-arrow-down text-red-400 trending-down"></i>';
+            }
+            return '<i class="fas fa-minus text-gray-400"></i>';
+        }
+        
+        // Get trend badge
+        function getTrendBadge(trend) {
+            if (trend === 'up') {
+                return '<span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">+5</span>';
+            } else if (trend === 'down') {
+                return '<span class="px-2 py-1 bg-red-500/20 text-red-400 rounded-full text-xs">-2</span>';
+            }
+            return '<span class="px-2 py-1 bg-gray-500/20 text-gray-400 rounded-full text-xs">-</span>';
+        }
+        
+        // Update pagination
+        function updateLeaderboardPagination(currentPage, totalPages) {
+            const container = document.getElementById('leaderboardPagination');
+            let html = '';
+            
+            if (currentPage > 1) {
+                html += `<button onclick="changeLeaderboardPage(${currentPage - 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-left"></i>
+                        </button>`;
+            }
+            
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            
+            if (endPage - startPage + 1 < maxVisible) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button onclick="changeLeaderboardPage(${i})" 
+                          class="px-4 py-2 rounded-lg smooth-transition ${i === currentPage ? 'bg-purple-600' : 'bg-gray-800 hover:bg-gray-700'}">
+                          ${i}
+                        </button>`;
+            }
+            
+            if (currentPage < totalPages) {
+                html += `<button onclick="changeLeaderboardPage(${currentPage + 1})" 
+                          class="px-4 py-2 bg-gray-800 rounded-lg hover:bg-gray-700 smooth-transition">
+                          <i class="fas fa-chevron-right"></i>
+                        </button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Change leaderboard page
+        function changeLeaderboardPage(page) {
+            currentLeaderboardPage = page;
+            loadLeaderboard(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Search player
+        function searchPlayer(query) {
+            if (!leaderboardData || leaderboardData.length === 0) return;
+            
+            const filtered = leaderboardData.filter(player => 
+                player.username.toLowerCase().includes(query.toLowerCase()) ||
+                player.title?.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            updateLeaderboardTable(filtered);
+        }
+        
+        // Load my stats
+        async function loadMyStats() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+                
+                const response = await fetch('/api/gaming/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const profile = await response.json();
+                    
+                    document.getElementById('myGlobalRank').textContent = '#1,245';
+                    document.getElementById('myWins').textContent = profile.totalStats?.totalWins || 0;
+                    document.getElementById('myLevel').textContent = profile.gameStats[0]?.level || 1;
+                    
+                    // Update rank progress
+                    const rankProgress = 65; // This would be calculated
+                    document.getElementById('rankProgress').style.width = `${rankProgress}%`;
+                    
+                    // Update top games
+                    updateMyTopGames(profile.gameStats);
+                    
+                    // Update achievements
+                    updateMyAchievements(profile.achievements);
+                    
+                }
+            } catch (error) {
+                console.error('Error loading my stats:', error);
+            }
+        }
+        
+        // Update my top games
+        function updateMyTopGames(gameStats) {
+            const container = document.getElementById('myTopGames');
+            
+            if (!gameStats || gameStats.length === 0) {
+                container.innerHTML = '<p class="text-gray-400">No games played yet</p>';
+                return;
+            }
+            
+            const topGames = gameStats.slice(0, 3);
+            
+            container.innerHTML = topGames.map(game => `
+                <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <img src="${game.game?.coverImage}" 
+                             alt="${game.game?.title}" 
+                             class="w-10 h-10 rounded">
+                        <div>
+                            <div class="font-medium">${game.game?.title}</div>
+                            <div class="text-xs text-gray-400">${game.rank || 'Unranked'}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold">${game.wins || 0}W</div>
+                        <div class="text-xs text-gray-400">${game.winRate || '0'}%</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Update my achievements
+        function updateMyAchievements(achievements) {
+            const container = document.getElementById('myAchievements');
+            
+            if (!achievements || achievements.length === 0) {
+                container.innerHTML = '<p class="text-gray-400">No achievements yet</p>';
+                return;
+            }
+            
+            const recentAchievements = achievements.slice(0, 3);
+            
+            container.innerHTML = recentAchievements.map(achievement => `
+                <div class="flex items-center space-x-3 p-3 bg-gray-800/30 rounded-lg">
+                    <div class="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-${achievement.icon || 'medal'} text-yellow-400"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-medium">${achievement.name}</div>
+                        <div class="text-xs text-gray-400">${achievement.description}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Load friends comparison
+        async function loadFriendsComparison() {
+            try {
+                const container = document.getElementById('friendsComparison');
+                
+                // This would come from API in production
+                const friends = [
+                    { name: 'GamerPro', rank: '#245', level: 42, wins: 128, avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=pro' },
+                    { name: 'ShootMaster', rank: '#512', level: 38, wins: 95, avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=shooter' },
+                    { name: 'StrategyQueen', rank: '#189', level: 47, wins: 156, avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=queen' },
+                    { name: 'SpeedDemon', rank: '#721', level: 35, wins: 82, avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=speed' }
+                ];
+                
+                container.innerHTML = friends.map(friend => `
+                    <div class="flex items-center justify-between p-4 border-b border-gray-700/30 last:border-0">
+                        <div class="flex items-center space-x-3">
+                            <img src="${friend.avatar}" 
+                                 alt="${friend.name}" 
+                                 class="w-12 h-12 rounded-full">
+                            <div>
+                                <div class="font-bold">${friend.name}</div>
+                                <div class="text-sm text-gray-400">Global Rank ${friend.rank}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold">Level ${friend.level}</div>
+                            <div class="text-sm text-gray-400">${friend.wins} wins</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading friends comparison:', error);
+            }
+        }
+        
+        // View player profile
+        async function viewPlayerProfile(playerId) {
+            try {
+                const response = await fetch(`/api/users/${playerId}/stats`);
+                if (!response.ok) return;
+                
+                const player = await response.json();
+                
+                // Populate modal
+                document.getElementById('modalPlayerName').textContent = player.username;
+                document.getElementById('modalPlayerAvatar').src = player.avatar;
+                document.getElementById('modalPlayerDisplayName').textContent = player.username;
+                document.getElementById('modalPlayerTitle').textContent = player.gamingProfile?.title || 'Player';
+                document.getElementById('modalPlayerRank').textContent = player.highestRank || 'Unranked';
+                document.getElementById('modalPlayerRankPosition').textContent = '#1,245';
+                document.getElementById('modalMemberSince').textContent = new Date(player.createdAt).toLocaleDateString();
+                document.getElementById('modalTotalWins').textContent = player.totalWins || 0;
+                document.getElementById('modalWinRate').textContent = player.winRate || '0%';
+                document.getElementById('modalTotalPlayTime').textContent = player.totalPlayTime || 0;
+                document.getElementById('modalAchievements').textContent = player.achievementsCount || 0;
+                
+                // Show modal
+                document.getElementById('playerProfileModal').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error loading player profile:', error);
+            }
+        }
+        
+        // Close player profile
+        function closePlayerProfile() {
+            document.getElementById('playerProfileModal').classList.add('hidden');
+        }
+        
+        // View full profile
+        function viewFullProfile() {
+            const playerName = document.getElementById('modalPlayerDisplayName').textContent;
+            window.location.href = `/profile.html?user=${playerName}`;
+        }
+        
+        // View my rank
+        function viewMyRank() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            window.location.href = '/gaming-profile.html';
+        }
+        
+        // Compare with friends
+        function compareWithFriends() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            alert('Friend comparison feature');
+        }
+        
+        // Add friends
+        function addFriends() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            alert('Add friends feature');
+        }
+        
+        // View all achievements
+        function viewAllAchievements() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            window.location.href = '/gaming-profile.html?tab=achievements';
+        }
+    </script>
+</body>
+</html>

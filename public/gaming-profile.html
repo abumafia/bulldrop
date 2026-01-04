@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming Profile | Bulldrop Gaming</title>
+    <!-- CDN CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        .gamer-profile-bg {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(16, 185, 129, 0.3));
+        }
+        
+        .rank-badge {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rank-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .bronze-rank { background: linear-gradient(135deg, #cd7f32, #8b4513); }
+        .silver-rank { background: linear-gradient(135deg, #c0c0c0, #a9a9a9); }
+        .gold-rank { background: linear-gradient(135deg, #ffd700, #daa520); }
+        .platinum-rank { background: linear-gradient(135deg, #e5e4e2, #b4b4b4); }
+        .diamond-rank { background: linear-gradient(135deg, #b9f2ff, #4ee2ec); }
+        .master-rank { background: linear-gradient(135deg, #9b30ff, #4b0082); }
+        .grandmaster-rank { background: linear-gradient(135deg, #ff0000, #8b0000); }
+        .challenger-rank { background: linear-gradient(135deg, #ffd700, #ff4500, #ff0000); }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transition: stroke-dashoffset 1s ease;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        
+        .match-history-item {
+            transition: all 0.3s ease;
+        }
+        
+        .match-history-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .win-match {
+            border-left: 4px solid #10b981;
+        }
+        
+        .loss-match {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .draw-match {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .achievement-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .achievement-card.rare {
+            border: 2px solid #3b82f6;
+        }
+        
+        .achievement-card.epic {
+            border: 2px solid #8b5cf6;
+        }
+        
+        .achievement-card.legendary {
+            border: 2px solid #f59e0b;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px #f59e0b; }
+            to { box-shadow: 0 0 20px #f59e0b; }
+        }
+        
+        .live-indicator {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .level-progress {
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            width: 0%;
+            transition: width 1s ease;
+        }
+        
+        .level-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-purple-500 mb-4"></div>
+            <p class="text-white text-lg">Loading gaming profile...</p>
+        </div>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="bg-gray-900/95 backdrop-blur-sm sticky top-0 z-40 border-b border-gray-800">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-green-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gamepad text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-green-400 bg-clip-text text-transparent">Bulldrop Gaming</span>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="/games.html" class="hover:text-purple-400 transition">Games</a>
+                    <a href="/dashboard.html" class="hover:text-purple-400 transition">Dashboard</a>
+                    <button onclick="logout()" class="px-5 py-2 bg-red-600/20 text-red-400 rounded-full hover:bg-red-600/30 transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Gaming Profile Header -->
+    <div class="relative">
+        <!-- Banner -->
+        <div class="h-48 md:h-64 bg-gradient-to-r from-purple-900/50 to-gray-900 rounded-b-3xl overflow-hidden">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=2000')] opacity-20 bg-cover bg-center"></div>
+            <div class="absolute bottom-4 right-4">
+                <button onclick="editGamingProfile()" class="px-4 py-2 bg-gray-800/80 backdrop-blur rounded-full hover:bg-gray-700/80 transition">
+                    <i class="fas fa-edit mr-2"></i>Customize
+                </button>
+            </div>
+        </div>
+        
+        <!-- Profile Info -->
+        <div class="container mx-auto px-4 relative -mt-16" data-aos="fade-up">
+            <div class="flex flex-col md:flex-row items-start md:items-end space-y-6 md:space-y-0 md:space-x-6">
+                <!-- Avatar with Rank -->
+                <div class="relative group">
+                    <div class="relative">
+                        <img id="gamerAvatar" src="" alt="Avatar" 
+                             class="w-32 h-32 rounded-full border-4 border-gray-900 object-cover">
+                        <div class="absolute -bottom-2 -right-2">
+                            <div id="mainRankBadge" class="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xs rank-badge">
+                                <!-- Rank will be set dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="changeGamerAvatar()" 
+                            class="absolute bottom-2 right-12 w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center hover:bg-purple-700 transition opacity-0 group-hover:opacity-100">
+                        <i class="fas fa-camera text-white"></i>
+                    </button>
+                </div>
+                
+                <!-- Profile Details -->
+                <div class="flex-1">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                        <div>
+                            <h1 id="gamerName" class="text-3xl md:text-4xl font-bold mb-2"></h1>
+                            <div class="flex items-center space-x-3">
+                                <span id="gamerTitle" class="text-gray-300">Pro Gamer</span>
+                                <span class="text-sm px-3 py-1 bg-purple-600/30 rounded-full">
+                                    <i class="fas fa-gamepad mr-1"></i>
+                                    <span id="totalGamesPlayed">0</span> Games
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex space-x-3">
+                            <button onclick="startStream()" 
+                                    class="px-6 py-3 bg-red-600 rounded-full font-bold hover:bg-red-700 transition">
+                                <i class="fas fa-broadcast-tower mr-2"></i>Go Live
+                            </button>
+                            <button onclick="shareGamingProfile()" 
+                                    class="px-6 py-3 bg-gray-800 rounded-full font-bold hover:bg-gray-700 transition">
+                                <i class="fas fa-share-alt mr-2"></i>Share
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Summary -->
+                    <div class="flex flex-wrap gap-6 mb-6">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold" id="totalWins">0</div>
+                            <div class="text-sm text-gray-400">Wins</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold" id="totalPlayTime">0</div>
+                            <div class="text-sm text-gray-400">Hours</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold" id="totalAchievements">0</div>
+                            <div class="text-sm text-gray-400">Achievements</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold" id="winRate">0%</div>
+                            <div class="text-sm text-gray-400">Win Rate</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold" id="kdRatio">0.00</div>
+                            <div class="text-sm text-gray-400">K/D Ratio</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Left Sidebar -->
+            <div class="lg:w-1/3 space-y-6">
+                <!-- Overall Stats -->
+                <div class="stats-card rounded-2xl p-6" data-aos="fade-right">
+                    <h3 class="text-xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-chart-bar mr-3 text-purple-400"></i>
+                        Overall Stats
+                    </h3>
+                    <div class="space-y-4">
+                        <!-- Level Progress -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm">Level</span>
+                                <span class="font-bold" id="gamerLevel">1</span>
+                            </div>
+                            <div class="bg-gray-700 rounded-full overflow-hidden">
+                                <div class="level-progress" id="levelProgressBar"></div>
+                            </div>
+                            <div class="text-xs text-gray-400 mt-1 text-right">
+                                <span id="currentXP">0</span>/<span id="nextLevelXP">100</span> XP
+                            </div>
+                        </div>
+                        
+                        <!-- Rank Distribution -->
+                        <div>
+                            <div class="text-sm mb-3">Rank Distribution</div>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span>Bronze</span>
+                                    <span class="text-sm" id="bronzeGames">0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>Silver</span>
+                                    <span class="text-sm" id="silverGames">0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>Gold</span>
+                                    <span class="text-sm" id="goldGames">0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>Platinum+</span>
+                                    <span class="text-sm" id="platinumGames">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Favorite Games -->
+                        <div>
+                            <div class="text-sm mb-3">Favorite Games</div>
+                            <div id="favoriteGames" class="space-y-2">
+                                <!-- Will be loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Current Clans -->
+                <div class="stats-card rounded-2xl p-6" data-aos="fade-right" data-aos-delay="100">
+                    <h3 class="text-xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-users mr-3 text-green-400"></i>
+                        My Clans
+                    </h3>
+                    <div class="space-y-4" id="userClans">
+                        <!-- Clans will be loaded here -->
+                    </div>
+                    <button onclick="findClans()" class="w-full mt-4 py-3 bg-gray-800 rounded-lg hover:bg-gray-700 transition">
+                        <i class="fas fa-search mr-2"></i>Find Clans
+                    </button>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="stats-card rounded-2xl p-6" data-aos="fade-right" data-aos-delay="200">
+                    <h3 class="text-xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-history mr-3 text-yellow-400"></i>
+                        Recent Activity
+                    </h3>
+                    <div class="space-y-3" id="recentActivity">
+                        <!-- Activity will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Content -->
+            <div class="lg:w-2/3">
+                <!-- Profile Tabs -->
+                <div class="mb-8" data-aos="fade-left">
+                    <div class="flex flex-wrap space-x-8 border-b border-gray-700">
+                        <button onclick="switchGamingTab('games')" 
+                                class="py-3 font-medium border-b-2 border-purple-400 text-purple-400" 
+                                data-tab="games">
+                            <i class="fas fa-gamepad mr-2"></i>My Games
+                        </button>
+                        <button onclick="switchGamingTab('matches')" 
+                                class="py-3 font-medium border-b-2 border-transparent hover:text-purple-400 transition"
+                                data-tab="matches">
+                            <i class="fas fa-trophy mr-2"></i>Match History
+                        </button>
+                        <button onclick="switchGamingTab('achievements')" 
+                                class="py-3 font-medium border-b-2 border-transparent hover:text-purple-400 transition"
+                                data-tab="achievements">
+                            <i class="fas fa-medal mr-2"></i>Achievements
+                        </button>
+                        <button onclick="switchGamingTab('tournaments')" 
+                                class="py-3 font-medium border-b-2 border-transparent hover:text-purple-400 transition"
+                                data-tab="tournaments">
+                            <i class="fas fa-flag mr-2"></i>Tournaments
+                        </button>
+                        <button onclick="switchGamingTab('streams')" 
+                                class="py-3 font-medium border-b-2 border-transparent hover:text-purple-400 transition"
+                                data-tab="streams">
+                            <i class="fas fa-broadcast-tower mr-2"></i>Streams
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Tab Content -->
+                <div id="gamingTabContent">
+                    <div class="text-center py-12">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+                        <p class="text-gray-400">Loading gaming profile...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Game Stats Modal -->
+    <div id="gameStatsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold" id="modalGameTitle">Game Stats</h3>
+                    <button onclick="closeGameStatsModal()" class="text-2xl text-gray-400 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="modalGameStats"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Start Stream Modal -->
+    <div id="startStreamModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-2xl">
+            <div class="p-6">
+                <h3 class="text-2xl font-bold mb-6">Start Streaming</h3>
+                <form id="streamForm" class="space-y-6">
+                    <div>
+                        <label class="block text-gray-300 mb-2">Stream Title</label>
+                        <input type="text" id="streamTitle" required placeholder="What are you playing today?" class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Game</label>
+                        <select id="streamGame" required class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="">Select a game</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Stream URL</label>
+                        <input type="url" id="streamUrl" required placeholder="https://twitch.tv/yourchannel" class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 mb-2">Thumbnail (Optional)</label>
+                        <input type="url" id="streamThumbnail" placeholder="https://example.com/thumbnail.jpg" class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="streamChatEnabled" checked class="mr-3">
+                            <span>Enable Chat</span>
+                        </label>
+                    </div>
+                    <div class="flex space-x-4 pt-4">
+                        <button type="button" onclick="closeStartStreamModal()" class="flex-1 py-3 bg-gray-700 rounded-lg font-bold hover:bg-gray-600 transition">
+                            Cancel
+                        </button>
+                        <button type="submit" id="startStreamBtn" class="flex-1 bg-red-600 text-white py-3 rounded-lg font-bold hover:bg-red-700 transition">
+                            <i class="fas fa-broadcast-tower mr-2"></i>Go Live
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CDN JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+
+        let currentUser = null;
+        let gamingProfile = null;
+        let currentGamingTab = 'games';
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            try {
+                await loadGamingProfile();
+            } catch (err) {
+                console.error('Profile yuklashda xato:', err);
+                alert('Profilni yuklashda xato yuz berdi. Iltimos, qayta login qiling.');
+                logout();
+            } finally {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+        });
+
+        async function loadGamingProfile() {
+            const token = localStorage.getItem('token');
+
+            // Foydalanuvchi ma'lumotlarini olish
+            const userRes = await fetch('/api/me', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!userRes.ok) {
+                if (userRes.status === 401) throw new Error('Unauthorized');
+                throw new Error('User fetch failed');
+            }
+            const userData = await userRes.json();
+            currentUser = userData.user;
+
+            // Gaming profilni olish (agar yo'q bo'lsa bo'sh obyekt)
+            const profileRes = await fetch('/api/gaming/profile', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (profileRes.ok) {
+                gamingProfile = await profileRes.json();
+            } else {
+                gamingProfile = { totalStats: {}, gameStats: [], clans: [] };
+            }
+
+            updateGamingProfileUI();
+            switchGamingTab('games'); // Birinchi tabni yuklash
+        }
+
+        function updateGamingProfileUI() {
+            if (!currentUser || !gamingProfile) return;
+
+            document.getElementById('gamerName').textContent = currentUser.username || 'Gamer';
+            document.getElementById('gamerAvatar').src = currentUser.avatar || 'https://via.placeholder.com/150';
+
+            const ts = gamingProfile.totalStats || {};
+            const gs = gamingProfile.gameStats || [];
+
+            document.getElementById('totalGamesPlayed').textContent = ts.totalGames || gs.length || 0;
+            document.getElementById('totalWins').textContent = ts.totalWins || 0;
+            document.getElementById('totalPlayTime').textContent = ts.totalPlayTime || 0;
+            document.getElementById('totalAchievements').textContent = ts.totalAchievements || 0;
+            document.getElementById('winRate').textContent = gs.length > 0 ? `${calculateWinRate(gs)}%` : '0%';
+            document.getElementById('kdRatio').textContent = calculateKDRatio(gs);
+
+            updateRankBadge(ts.highestRank || 'Bronze');
+            updateLevelProgress(gs);
+            updateFavoriteGames(gs);
+            updateRankDistribution(gs);
+            updateUserClans(gamingProfile.clans || []);
+            updateRecentActivity();
+        }
+
+        function updateRankBadge(rank) {
+            const badge = document.getElementById('mainRankBadge');
+            if (!badge) return;
+
+            const rankConfig = {
+                'Bronze': { class: 'bronze-rank', text: 'BRONZE' },
+                'Silver': { class: 'silver-rank', text: 'SILVER' },
+                'Gold': { class: 'gold-rank', text: 'GOLD' },
+                'Platinum': { class: 'platinum-rank', text: 'PLATINUM' },
+                'Diamond': { class: 'diamond-rank', text: 'DIAMOND' },
+                'Master': { class: 'master-rank', text: 'MASTER' },
+                'Grandmaster': { class: 'grandmaster-rank', text: 'GRANDMASTER' },
+                'Challenger': { class: 'challenger-rank', text: 'CHALLENGER' }
+            };
+
+            const config = rankConfig[rank] || rankConfig['Bronze'];
+            badge.className = `w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xs rank-badge ${config.class}`;
+            badge.textContent = config.text;
+        }
+
+        function calculateWinRate(gameStats) {
+            let totalWins = 0;
+            let totalGames = 0;
+            gameStats.forEach(stat => {
+                totalWins += stat.wins || 0;
+                totalGames += (stat.wins || 0) + (stat.losses || 0);
+            });
+            return totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0;
+        }
+
+        function calculateKDRatio(gameStats) {
+            let totalKills = 0;
+            let totalDeaths = 0;
+            gameStats.forEach(stat => {
+                totalKills += stat.kills || 0;
+                totalDeaths += stat.deaths || 0;
+            });
+            return totalDeaths > 0 ? (totalKills / totalDeaths).toFixed(2) : '0.00';
+        }
+
+        function updateLevelProgress(gameStats) {
+            const totalPlayTime = gameStats.reduce((sum, stat) => sum + (stat.playTime || 0), 0);
+            const level = Math.floor(totalPlayTime / 10) + 1;
+            const currentXP = totalPlayTime % 10;
+            const nextLevelXP = 10;
+
+            document.getElementById('gamerLevel').textContent = level;
+            document.getElementById('currentXP').textContent = currentXP * 10;
+            document.getElementById('nextLevelXP').textContent = nextLevelXP * 10;
+
+            const progressBar = document.getElementById('levelProgressBar');
+            if (progressBar) {
+                progressBar.style.width = `${(currentXP / nextLevelXP) * 100}%`;
+            }
+        }
+
+        function updateFavoriteGames(gameStats) {
+            const container = document.getElementById('favoriteGames');
+            const sorted = [...gameStats].sort((a, b) => (b.playTime || 0) - (a.playTime || 0)).slice(0, 3);
+
+            if (sorted.length === 0) {
+                container.innerHTML = `<p class="text-gray-400 text-center py-4">Hali o'yin o'ynalmagan</p>`;
+                return;
+            }
+
+            container.innerHTML = sorted.map(game => `
+                <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <img src="${game.game?.coverImage || 'https://via.placeholder.com/40'}" alt="${game.game?.title}" class="w-10 h-10 rounded-lg">
+                        <div>
+                            <p class="font-medium text-sm">${game.game?.title || 'Unknown'}</p>
+                            <p class="text-xs text-gray-400">${game.playTime || 0}h</p>
+                        </div>
+                    </div>
+                    <span class="text-xs px-2 py-1 rounded-full ${getRankColorClass(game.rank)}">${game.rank || 'Unranked'}</span>
+                </div>
+            `).join('');
+        }
+
+        function getRankColorClass(rank) {
+            const colors = {
+                'Bronze': 'bg-[#cd7f32]/20 text-[#cd7f32]',
+                'Silver': 'bg-[#c0c0c0]/20 text-[#c0c0c0]',
+                'Gold': 'bg-[#ffd700]/20 text-[#ffd700]',
+                'Platinum': 'bg-[#e5e4e2]/20 text-[#e5e4e2]',
+                'Diamond': 'bg-[#b9f2ff]/20 text-[#4ee2ec]',
+                'Master': 'bg-[#9b30ff]/20 text-[#9b30ff]',
+                'Grandmaster': 'bg-[#ff0000]/20 text-[#ff0000]',
+                'Challenger': 'bg-gradient-to-r from-[#ffd700]/20 to-[#ff0000]/20 text-[#ffd700]'
+            };
+            return colors[rank] || 'bg-gray-700 text-gray-300';
+        }
+
+        function updateRankDistribution(gameStats) {
+            const ranks = { bronze: 0, silver: 0, gold: 0, platinum: 0 };
+            gameStats.forEach(stat => {
+                const r = (stat.rank || '').toLowerCase();
+                if (r.includes('bronze')) ranks.bronze++;
+                else if (r.includes('silver')) ranks.silver++;
+                else if (r.includes('gold')) ranks.gold++;
+                else if (r.includes('platinum') || r.includes('diamond') || r.includes('master') || r.includes('grandmaster') || r.includes('challenger')) ranks.platinum++;
+            });
+
+            document.getElementById('bronzeGames').textContent = ranks.bronze;
+            document.getElementById('silverGames').textContent = ranks.silver;
+            document.getElementById('goldGames').textContent = ranks.gold;
+            document.getElementById('platinumGames').textContent = ranks.platinum;
+        }
+
+        function updateUserClans(clans) {
+            const container = document.getElementById('userClans');
+            if (clans.length === 0) {
+                container.innerHTML = `<p class="text-gray-400 text-center py-4">Hali klanga qo'shilmagansiz</p>`;
+                return;
+            }
+
+            container.innerHTML = clans.slice(0, 3).map(clan => `
+                <div class="flex items-center space-x-3 p-3 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-800 transition" onclick="viewClan('${clan._id}')">
+                    <div class="w-12 h-12 rounded-lg overflow-hidden">
+                        ${clan.logo ? `<img src="${clan.logo}" alt="${clan.name}" class="w-full h-full object-cover">` : 
+                        `<div class="w-full h-full bg-purple-600 flex items-center justify-center text-xl font-bold">${clan.tag || '?'}</div>`}
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-bold truncate">${clan.name}</h4>
+                            <span class="text-xs px-2 py-1 bg-green-600/20 text-green-400 rounded-full">${clan.stats?.totalMembers || 1} a'zo</span>
+                        </div>
+                        <p class="text-sm text-gray-400">Win Rate: ${clan.stats?.winRate || 0}%</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            const activities = [
+                { text: 'Valorantda g\'alaba qozondi', time: '2 soat oldin', icon: 'trophy', color: 'green' },
+                { text: '"First Blood" yutug\'i ochildi', time: '1 kun oldin', icon: 'medal', color: 'yellow' },
+                { text: '25-darajaga yetdi', time: '2 kun oldin', icon: 'star', color: 'purple' },
+                { text: '"Pro Gamers" klanga qo\'shildi', time: '3 kun oldin', icon: 'users', color: 'blue' }
+            ];
+
+            container.innerHTML = activities.map(a => `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-${a.color}-500/20 text-${a.color}-400 flex items-center justify-center">
+                        <i class="fas fa-${a.icon}"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm">${a.text}</p>
+                        <p class="text-xs text-gray-400">${a.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchGamingTab(tabName) {
+            currentGamingTab = tabName;
+
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.classList.remove('text-purple-400', 'border-purple-400');
+                btn.classList.add('text-gray-400', 'border-transparent');
+            });
+
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('text-purple-400', 'border-purple-400');
+                activeBtn.classList.remove('text-gray-400', 'border-transparent');
+            }
+
+            loadTabContent(tabName);
+        }
+
+        async function loadTabContent(tabName) {
+            const container = document.getElementById('gamingTabContent');
+            container.innerHTML = `<div class="text-center py-12"><div class="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-purple-500 mb-4"></div><p class="text-gray-400">Yuklanmoqda...</p></div>`;
+
+            try {
+                let html = '';
+                switch (tabName) {
+                    case 'games': html = await loadMyGames(); break;
+                    case 'matches': html = loadMatchHistory(); break;
+                    case 'achievements': html = await loadAchievements(); break;
+                    case 'tournaments': html = loadMyTournaments(); break;
+                    case 'streams': html = loadMyStreams(); break;
+                }
+                container.innerHTML = html || '<p class="text-center text-gray-400 py-12">Ma\'lumot yo\'q</p>';
+            } catch (err) {
+                container.innerHTML = `<div class="text-center py-12 text-red-400"><p>Xato yuz berdi. Sahifani yangilang.</p></div>`;
+            }
+        }
+
+        async function loadMyGames() {
+            try {
+                const res = await fetch('/api/user/games', { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } });
+                const stats = await res.json();
+
+                if (!stats || stats.length === 0) {
+                    return `<div class="text-center py-12"><p class="text-gray-400">Hali o'yin qo'shilmagan</p><a href="/games.html" class="mt-4 inline-block px-6 py-3 bg-purple-600 rounded-full">O'yinlar katalogi</a></div>`;
+                }
+
+                return `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${stats.map(s => `
+                    <div class="bg-gray-800/50 rounded-2xl p-6 cursor-pointer hover:bg-gray-800 transition" onclick="viewGameStats('${s.game._id}')">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center space-x-4">
+                                <img src="${s.game.coverImage}" class="w-16 h-16 rounded-lg">
+                                <div>
+                                    <h4 class="font-bold">${s.game.title}</h4>
+                                    <div class="flex space-x-1 mt-1">${(s.game.genre || []).slice(0,2).map(g => `<span class="text-xs px-2 py-1 bg-gray-700 rounded-full">${g}</span>`).join('')}</div>
+                                </div>
+                            </div>
+                            <span class="text-sm px-3 py-1 rounded-full ${getRankColorClass(s.rank)}">${s.rank || 'Unranked'}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div><div class="text-xl font-bold">${s.level || 1}</div><div class="text-xs text-gray-400">Level</div></div>
+                            <div><div class="text-xl font-bold">${s.wins || 0}</div><div class="text-xs text-gray-400">G'alaba</div></div>
+                            <div><div class="text-xl font-bold">${s.playTime || 0}h</div><div class="text-xs text-gray-400">O'ynaldi</div></div>
+                        </div>
+                    </div>
+                `).join('')}</div>`;
+            } catch (err) { throw err; }
+        }
+
+        function loadMatchHistory() {
+            const matches = [
+                { game: 'Valorant', result: 'win', score: '13-8', duration: '25m', date: '2 soat oldin', kda: '18/5/12' },
+                { game: 'CS:GO', result: 'win', score: '16-10', duration: '28m', date: '2 kun oldin', kda: '24/12/8' },
+                { game: 'Valorant', result: 'loss', score: '10-13', duration: '30m', date: '4 kun oldin', kda: '12/10/5' }
+            ];
+
+            return `<div class="space-y-4">${matches.map(m => `
+                <div class="match-history-item ${m.result}-match bg-gray-800/50 rounded-lg p-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center"><i class="fas fa-gamepad"></i></div>
+                            <div>
+                                <h4 class="font-bold">${m.game}</h4>
+                                <p class="text-sm text-gray-400">${m.duration} • ${m.date}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold ${m.result === 'win' ? 'text-green-400' : 'text-red-400'}">${m.result === 'win' ? 'G\'ALABA' : 'MAG\'LUBIYAT'}</div>
+                            <div class="text-sm">${m.score}</div>
+                            ${m.kda ? `<div class="text-xs text-gray-400">${m.kda} KDA</div>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('')}</div>`;
+        }
+
+        async function loadAchievements() {
+            // Mock data - realda API chaqiriladi
+            return `<div class="text-center py-12 text-gray-400">Yutuqlar tez kunda qo'shiladi</div>`;
+        }
+
+        function loadMyTournaments() {
+            return `<div class="text-center py-12 text-gray-400">Turnirlar tarixi hali yo'q</div>`;
+        }
+
+        function loadMyStreams() {
+            return `<div class="text-center py-12 text-gray-400">Stream tarixi hali yo'q</div>`;
+        }
+
+        function viewGameStats(gameId) {
+            alert('O\'yin statistikasi tez kunda ochiladi: ' + gameId);
+        }
+
+        function closeGameStatsModal() {
+            document.getElementById('gameStatsModal').classList.add('hidden');
+        }
+
+        function startStream() {
+            document.getElementById('startStreamModal').classList.remove('hidden');
+        }
+
+        function closeStartStreamModal() {
+            document.getElementById('startStreamModal').classList.add('hidden');
+        }
+
+        function editGamingProfile() {
+            alert('Profilni sozlash tez kunda ishga tushadi!');
+        }
+
+        function changeGamerAvatar() {
+            alert('Avatar o\'zgartirish tez kunda ishga tushadi!');
+        }
+
+        function shareGamingProfile() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => alert('Profil havolasi nusxalandi!')).catch(() => prompt('Havola:', url));
+        }
+
+        function findClans() {
+            window.location.href = '/clans.html';
+        }
+
+        function viewClan(id) {
+            alert('Klan ko\'rish: ' + id);
+        }
+
+        function logout() {
+            if (confirm('Chiqishni xohlaysizmi?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login.html';
+            }
+        }
+    </script>
+</body>
+</html>
